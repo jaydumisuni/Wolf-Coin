@@ -336,3 +336,123 @@ capabilities, not a separate assistant. Read and write are distinct:
 Do not conflate local workspace command acceptance with admission of the
 native cognitive faculty. Preserve the approved conversation UI and report
 actual capability status.
+
+
+## 2026-12-06 — real-account accuracy gate and installed 0.9.15 acceptance
+
+Recovered the existing ATHENA Wolf installation, real browser profiles and
+application database before changing source. No account credentials were read,
+copied or stored by the engineering flow. No wager, trade, deposit, withdrawal
+or other financial action was performed.
+
+### Corrections frozen
+
+The real-account accuracy work advanced the existing session-recovery branch
+through these source freezes:
+
+- a700d94 — truthful real-account status/wallet classification and compact
+  authenticated wallet recognition.
+- dd31a72 — bounded account hydration evidence and balance-header
+  authentication for dynamic provider pages.
+- a3bf406 — disable Electron background throttling for hidden account
+  monitoring WebContentsView instances.
+- 8c6bcf3 — explicit empty Open Bets exposure -> pending zero, with a
+  negative control preventing empty Settled/history views from being treated
+  as zero open exposure.
+- 84bba9d — per-field financial evidence continuity regression and
+  0.9.14 identity; owner-held backend source was updated in parallel.
+- c2b2678 — one bounded retry only for genuinely ambiguous hydration
+  states with neither login nor authenticated evidence.
+
+Focused account/backend/session regressions, DOM-evidence regressions,
+snapshot-readiness policy tests and desktop syntax checks passed before each
+freeze. Android observer parity was retained for shared observer changes.
+Android source identity is now 0.9.14-dev / versionCode 25 but no Android
+build, install, real-account run or physical-device acceptance is claimed by
+this desktop work.
+
+### Owner-held backend correction
+
+The installed backend previously exposed only the fields present in the
+newest page observation. A homepage balance refresh could therefore make a
+current Open Bets observation disappear from the table. The owner-held
+desktop backend and matching Android backend source were corrected to expose
+the latest known value per financial field with per-field evidence and
+freshness. Repeated observations in one ACTIVE browser session now preserve
+the original session transition boundary instead of advancing
+session_changed_at as a heartbeat.
+
+Corrected owner-held wolf_app/store.py SHA-256:
+
+1f602635460dac0c3eb0fd3e34f77086b18b979c7f634e7be1ace41fc411e883
+
+A regression proved that a newer balance-only observation preserves current
+pending exposure and realized P/L evidence from an earlier observation in
+the same current session. A real homepage refresh later proved the same
+behavior with both provider accounts.
+
+### Builder and installed identity
+
+ATHENA's existing THETECHGUY Builder produced and runtime-smoke-qualified
+Wolf-Coin 0.9.15-dev from source head c2b2678 using the retained generated
+UI, qualified embedded CPython runtime, owner-held backend and recovered
+existing application icon. The installed application matches Builder output.
+
+- Setup SHA-256:
+  bda8b01fd9aa90bfa2231b0892cf69455692f39f2890631ae882d4cf641c5a77
+- Installed/Built EXE SHA-256:
+  70f3b271dcdd8acee53cf73070769d204425d3cbb453f1837003cb39a37c7f40
+- Installed/Built ASAR SHA-256:
+  5f5fc04f5dd0dad84729c188756f8cfc8726cc1de6f82e66caacee35782eeab2
+- Installed backend store SHA-256:
+  1f602635460dac0c3eb0fd3e34f77086b18b979c7f634e7be1ace41fc411e883
+
+Each application upgrade preserved the account database byte-for-byte before
+intentional account metadata correction. The one legacy display typo
+betpaw was then changed transactionally to canonical betPawa; account ID,
+platform ID, currency, observations, sessions and history were not changed.
+
+### Real ATHENA account acceptance
+
+Installed 0.9.15-dev performed a cold normal account synchronization and
+recovered both saved authenticated provider profiles without credential
+entry. The final read-only Open Bets captures and backend readback are:
+
+| Platform | Account label | Balance | Pending | Realized P/L | Session | Freshness |
+|---|---|---:|---:|---:|---|---|
+| betPawa | Not set | ZMW 3.50 | ZMW 0.00 | not recorded | ACTIVE | CURRENT_UNVERIFIED |
+| betway | Not set | ZMW 0.25 | ZMW 0.00 | not recorded | ACTIVE | CURRENT_UNVERIFIED |
+
+Final current field evidence:
+- betPawa balance and pending: observation
+  obs_98710afc1dd740e1bbeaa62271e7133f,
+  observed 2026-12-06T09:25:49.659000+00:00,
+  origin www.betpawa.co.zm.
+- betway balance and pending: observation
+  obs_6e0bf23b7202458a9c9680cf1dd136f3,
+  observed 2026-12-06T09:25:51.960000+00:00,
+  origin www.betway.co.zm.
+
+betPawa's provider My Bets page explicitly reported zero open bets; betway's
+provider My Bets -> Open Bets panel explicitly reported no available bets for
+the account. Both therefore have evidence-backed pending exposure zero.
+After those captures, both provider homepages were refreshed and the pending
+values remained present with their own field evidence, proving the
+per-field-continuity correction.
+
+Neither backend account has transaction rows. betPawa's provider Statement
+reported no transaction history, and betway's Settled Bets view reported no
+available settled bets. Wolf therefore correctly leaves realized P/L
+unrecorded (—) rather than manufacturing zero profit/loss.
+
+CURRENT_UNVERIFIED means the observation is current and source-bound to the
+provider DOM but is not independently corroborated by a second provider
+channel. It does not mean the browser session is disconnected; both sessions
+are ACTIVE.
+
+This closes the desktop real-account accuracy gate needed before any later
+financial-performance experiment. It does not qualify Android real-account
+operation, live settlement ingestion, autonomous financial execution,
+profitability, predictive superiority or COG/iAM admission.
+
+Contribution: correction + verification; update existing documentation.
