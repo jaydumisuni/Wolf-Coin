@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'backend-runtime'))
 from wolf_app.store import ApplicationStore
 
-tmp=Path(tempfile.mkdtemp(prefix='wolf-v2-v3-'))
+tmp=Path(tempfile.mkdtemp(prefix='wolf-v2-v4-'))
 db=tmp/'application.sqlite3'
 try:
     con=sqlite3.connect(db)
@@ -42,14 +42,15 @@ try:
     row=con.execute("SELECT transaction_id,status,details_json FROM app_transactions").fetchone()
     audits=con.execute("SELECT event_kind,event_json FROM app_audit ORDER BY seq").fetchall()
     con.close()
-    assert schema=='3',schema
+    assert schema=='4',schema
     assert 'details_json' in cols,cols
     assert row==('BET:LEGACY123','PENDING','{}'),row
     assert any(kind=='schema.migrate' and '"from":2' in payload and '"to":3' in payload for kind,payload in audits),audits
+    assert any(kind=='schema.migrate' and '"from":3' in payload and '"to":4' in payload for kind,payload in audits),audits
     detail=store._account_detail(('sports','legacy_acc'))
     assert detail['transactions'][0]['details']=={}
     assert detail['transaction_summary']['pending_bet_count']==1
     assert detail['transaction_summary']['pending_stake']=='1'
-    print('WOLF_BACKEND_SCHEMA_V2_TO_V3_PASS')
+    print('WOLF_BACKEND_SCHEMA_V2_TO_V4_PASS')
 finally:
     shutil.rmtree(tmp,ignore_errors=True)
