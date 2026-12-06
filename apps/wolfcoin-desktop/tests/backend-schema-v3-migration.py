@@ -42,7 +42,7 @@ try:
     row=con.execute("SELECT transaction_id,status,details_json FROM app_transactions").fetchone()
     audits=con.execute("SELECT event_kind,event_json FROM app_audit ORDER BY seq").fetchall()
     con.close()
-    assert schema=='4',schema
+    assert schema=='5',schema
     assert 'details_json' in cols,cols
     assert row==('BET:LEGACY123','PENDING','{}'),row
     assert any(kind=='schema.migrate' and '"from":2' in payload and '"to":3' in payload for kind,payload in audits),audits

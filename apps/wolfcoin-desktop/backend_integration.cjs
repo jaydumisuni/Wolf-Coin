@@ -151,6 +151,10 @@ class WolfAppIntegration{
   const found=available.accounts.find(x=>x.account_id===p.accountId);
   if(!found)throw Error('Account not registered in backend');
   const kind=p.candidate?.kind==='bet'?'PLACE_BET':p.candidate?.side==='sell'?'CLOSE_POSITION':'PLACE_TRADE';
+  const executionMode=String(p.execution_mode||'LIVE').toUpperCase();
+  if(!['LIVE','SHADOW'].includes(executionMode))throw Error('execution_mode must be LIVE or SHADOW');
+  if(executionMode==='SHADOW'&&!['PLACE_BET','PLACE_TRADE'].includes(kind))
+   throw Error('Shadow mode supports new-exposure proposals only');
   const human=[p.candidate?.market,p.candidate?.selection].filter(Boolean).join(' / ');
   const instrument='instrument_'+crypto.createHash('sha256').update(human).digest('hex').slice(0,32);
   const observations=await this.request('financial.history',{domain:found.domain,account_id:found.account_id,kind:'OBSERVATIONS',limit:1});
@@ -218,8 +222,29 @@ class WolfAppIntegration{
     ...(p.browser_capabilities?{browser_capabilities:p.browser_capabilities}:{}),
     ...(p.platform_permissions?{platform_permissions:p.platform_permissions}:{})
   };
-  const result=await this.request('decision.propose',payload);
-  return {...result,capsule:frozen,analysis};
+  const result=(executionMode==='SHADOW'
+   ?await this.request('shadow.propose',{
+      domain:found.domain,account_id:found.account_id,decision_id:decisionId,
+      observation_id:latest.observation_id,instrument,action_kind:kind,
+      proposed_amount:String(amount)
+    })
+   :await this.request('decision.propose',payload));
+  return {...result,capsule:frozen,analysis,execution_mode:executionMode};
+ }
+ async shadowOutcome(p){
+  if(!p?.accountId)throw Error('accountId required');
+  const available=await this.request('accounts.list',{});
+  const found=available.accounts.find(x=>x.account_id===p.accountId);
+  if(!found)throw Error('Account not registered in backend');
+  return this.request('shadow.outcome.record',{
+   domain:found.domain,account_id:found.account_id,
+   decision_id:String(p.decision_id||''),
+   event_ref:String(p.event_ref||''),
+   outcome:String(p.outcome||'').toUpperCase(),
+   observed_at:p.observed_at||new Date().toISOString(),
+   evidence_sha256:String(p.evidence_sha256||''),
+   detail:p.detail||{}
+  });
  }
 
 
