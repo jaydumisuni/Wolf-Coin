@@ -101,6 +101,15 @@ assert.equal(headerWallet.candidates.balance.value,3.5);
 assert.equal(headerWallet.candidates.balance.currency,'ZMW');
 assert.equal(headerWallet.candidates.pending.value,0);
 assert.equal(headerWallet.candidates.pending.currency,'ZMW');
+const balanceHeader=inspect({
+ url:'https://sports.example.invalid/',title:'Sports account',
+ body:'Balance\nK 0.25\nDeposit\nSport\nCasino',
+ buttons:[element({text:'Deposit',label:'Deposit'})]
+});
+assert.equal(balanceHeader.auth,'probable_authenticated');
+assert.equal(balanceHeader.authEvidence.balanceHeaderAuthenticated,true);
+assert.equal(balanceHeader.candidates.balance.value,0.25);
+assert.equal(balanceHeader.candidates.balance.currency,'ZMW');
 const ambiguous=inspect({url:'https://wallet.example.invalid/account',title:'Account',
  body:'My Account\nK3.50\nK7.00\nDeposit\nWithdraw\nStatement'});
 assert.equal(ambiguous.candidates.balance,null);

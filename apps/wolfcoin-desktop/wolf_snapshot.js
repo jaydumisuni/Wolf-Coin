@@ -18,6 +18,16 @@
   .filter(e=>e.getClientRects().length>0&&/^(?:account|wallet|balance)$/i.test(String(e.getAttribute('aria-label')||'').trim()))
   .map(e=>parseCurrencyAmount(e.innerText||'')).filter(Boolean);
  const compactWalletAuthenticated=!loginForm&&!signin&&compactWalletAmounts.length===1;
+ const depositControl=[...document.querySelectorAll('a,button')]
+  .some(e=>e.getClientRects().length>0&&/^deposit$/i.test(String(e.innerText||e.getAttribute('aria-label')||'').trim()));
+ const balanceHeaderAmounts=[];
+ for(let i=0;i<Math.min(sections.length,60);i++){
+  if(!/^(?:available\s+)?balance$/i.test(sections[i]))continue;
+  for(let j=i+1;j<=Math.min(i+3,sections.length-1);j++){
+   const amount=parseCurrencyAmount(sections[j]);if(amount)balanceHeaderAmounts.push(amount);
+  }
+ }
+ const balanceHeaderAuthenticated=!loginForm&&!signin&&depositControl&&balanceHeaderAmounts.length===1;
  const accountHeader=/(?:\bmy account\b|account overview|my wallet|account balance|account details)/i.test(sections.slice(0,140).join(' '));
  // A compact authenticated account panel can show an unlabelled wallet amount.
  // Require a bounded account section and several independent account controls;
@@ -52,7 +62,7 @@
   if(i>=0)accountPanel=sections.slice(i+1,i+16);
  }
  const accountPanelAuthenticated=!loginForm&&!signin&&(structuredPanel||panelHasControls(accountPanel.join(' ')));
- const auth=loginForm&&!signout?'login_required':signout||accountPanelAuthenticated||compactWalletAuthenticated?'probable_authenticated':signin?'unverified':accountHeader?'probable_authenticated':'unverified';
+ const auth=loginForm&&!signout?'login_required':signout||accountPanelAuthenticated||compactWalletAuthenticated||balanceHeaderAuthenticated?'probable_authenticated':signin?'unverified':accountHeader?'probable_authenticated':'unverified';
  function compactWalletBalance(){
   if(!compactWalletAuthenticated)return null;
   return {...compactWalletAmounts[0],source:'authenticated account header',label:'balance',verification:'candidate_only',confidence:'bounded_visible_control'};
@@ -206,7 +216,7 @@
  const opportunities=opportunityCandidates();
  const marketQuotes=publicMarketQuotes();
  return {url:location.href,title:document.title,documentReady:document.readyState,visibleText:all.slice(0,12000),elementCount:document.querySelectorAll('*').length,
-  auth,authEvidence:{loginFormVisible:loginForm,logoutControlVisible:signout,signInControlVisible:signin,accountHeaderVisible:accountHeader,accountPanelAuthenticated,compactWalletAuthenticated},
+  auth,authEvidence:{loginFormVisible:loginForm,logoutControlVisible:signout,signInControlVisible:signin,accountHeaderVisible:accountHeader,accountPanelAuthenticated,compactWalletAuthenticated,balanceHeaderAuthenticated},
   candidates:{balance:candidate('balance'),pending:candidate('pending'),pnl:candidate('pnl')},identity:identityCandidate(),opportunities,marketQuotes,platformDiscovery:platformDiscovery(opportunities,marketQuotes),observedAt:new Date().toISOString(),
   provenance:'browser visible DOM; heuristic candidates not independently verified'};
 })()
