@@ -31,6 +31,32 @@ function normalizedFields(snapshot){
  }
  return out;
 }
+function normalizedTransactionCandidate(tx,accountCurrency,observedAt,prior){
+ if(!tx||!/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$/.test(String(tx.transaction_id||'')))return null;
+ if(!['BET','TRADE','DEPOSIT','WITHDRAWAL','FEE','SETTLEMENT'].includes(tx.kind))return null;
+ if(!['PENDING','SETTLED','CANCELLED'].includes(tx.status))return null;
+ if(String(tx.currency||'')!==accountCurrency)return null;
+ const amount=numeric(tx.amount);
+ if(amount===null||Number(amount)<0)return null;
+ let occurred=prior?.occurred_at||tx.occurredAt||observedAt;
+ const when=Date.parse(occurred),seen=Date.parse(observedAt);
+ if(!Number.isFinite(when)||!Number.isFinite(seen)||when>seen)occurred=prior?.occurred_at||observedAt;
+ const raw=tx.details&&typeof tx.details==='object'?tx.details:{};
+ const details={};
+ for(const key of ['provider_ref','market','selection','outcome']){
+  if(raw[key]!==undefined&&raw[key]!==null){
+   const value=String(raw[key]).trim();
+   if(value&&value.length<=160)details[key]=value;
+  }
+ }
+ for(const key of ['odds','payout','net_result']){
+  if(raw[key]===undefined||raw[key]===null)continue;
+  const value=numeric(Number(raw[key]));
+  if(value!==null)details[key]=value;
+ }
+ return {transaction_id:String(tx.transaction_id),kind:tx.kind,amount,status:tx.status,
+  occurred_at:new Date(occurred).toISOString(),details};
+}
 class WolfAppIntegration{
  constructor(host){this.host=host;this.queues=new Map();}
  async serialize(a,fn){const key=scope(a).domain+':'+scope(a).account_id;const prev=this.queues.get(key)||Promise.resolve();const work=prev.then(fn,fn);this.queues.set(key,work.catch(()=>{}));return work;}
@@ -63,13 +89,25 @@ class WolfAppIntegration{
   if(state==='ACTIVE')ses.session_ref=ref;
   await this.request('session.record',ses);
   const fields=normalizedFields(snapshot);
+  let transactions=[];
+  if(state==='ACTIVE'&&Array.isArray(snapshot.transactions)&&snapshot.transactions.length){
+   const existing=await this.request('financial.history',{...d,kind:'TRANSACTIONS',limit:500});
+   const prior=new Map(existing.entries.map(x=>[x.transaction_id,x]));
+   const accountCurrency=currency(a,snapshot);
+   const ids=new Set();
+   for(const raw of snapshot.transactions){
+    const tx=normalizedTransactionCandidate(raw,accountCurrency,observedAt,prior.get(raw?.transaction_id));
+    if(!tx||ids.has(tx.transaction_id))continue;
+    ids.add(tx.transaction_id);transactions.push(tx);
+   }
+  }
   let receipt=null;
-  if(state==='ACTIVE'&&Object.keys(fields).length){
+  if(state==='ACTIVE'&&(Object.keys(fields).length||transactions.length)){
    const evidence_sha256=crypto.createHash('sha256').update(JSON.stringify({
-     id:snapshot.accountId,url:snapshot.url,observedAt,auth:snapshot.auth,fields,
+     id:snapshot.accountId,url:snapshot.url,observedAt,auth:snapshot.auth,fields,transactions,
      identity:snapshot.identity||null,opportunities:snapshot.opportunities||[]
    })).digest('hex');
-   receipt=await this.request('observation.ingest',{...d,observation_id:uid('obs'),session_ref:ref,observed_at:observedAt,source:'DOM',origin,evidence_sha256,fields});
+   receipt=await this.request('observation.ingest',{...d,observation_id:uid('obs'),session_ref:ref,observed_at:observedAt,source:'DOM',origin,evidence_sha256,fields,transactions});
   }
   const account=await this.request('account.read',d);
   const overview=await this.request('financial.overview',{});
@@ -131,4 +169,4 @@ class WolfAppIntegration{
  }
 
 }
-module.exports={WolfAppIntegration,scope,normalizedFields,platform};
+module.exports={WolfAppIntegration,scope,normalizedFields,normalizedTransactionCandidate,platform};

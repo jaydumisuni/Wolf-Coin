@@ -15,7 +15,7 @@ function element({text='',label='',dataset={},href='',parent=null}={}){
   closest:()=>null
  };
 }
-function inspect({url,title,body,buttons=[],inputs=[],headings=[],opportunities=[],accountHeadings=[]}){
+function inspect({url,title,body,buttons=[],inputs=[],headings=[],opportunities=[],accountHeadings=[],transactionBlocks=[]}){
  const nodes={
   'input[type=password]':inputs,
   'a,button':buttons,
@@ -25,6 +25,7 @@ function inspect({url,title,body,buttons=[],inputs=[],headings=[],opportunities=
   'input:not([type=hidden]),textarea,select':inputs,
   'button,[role=button]':buttons,
   '[data-wolf-opportunity]':opportunities,
+  '[data-wolf-transaction],[data-bet-id],[data-betslip-id],[data-ticket-id],[data-transaction-id],article,[role=listitem],li':transactionBlocks,
   '[data-odds],[data-price],[data-quote],button,[role=button],.odds':buttons,
   '*':buttons.concat(inputs)
  };
@@ -147,3 +148,43 @@ const late=inspect({url:'https://wallet.example.invalid/',title:'Account',
 assert.equal(late.authEvidence.accountPanelAuthenticated,true);
 assert.equal(late.candidates.balance.value,3.5);
 console.log('WOLF_LATE_VISIBLE_ACCOUNT_PANEL_PASS');
+
+
+const openTx=inspect({
+ url:'https://sports.example.invalid/?account=my-bets',title:'My Bets',
+ body:'Balance\nK 3.50\nDeposit\nMy Bets\nOpen Bets',
+ buttons:[element({text:'Deposit',label:'Deposit'})],
+ transactionBlocks:[element({text:'Bet ID BP-12345\nStake K 1.00\nStatus Open\nMarket Match Winner\nSelection Home\nOdds 2.10'})]
+});
+assert.equal(openTx.transactions.length,1);
+assert.equal(openTx.transactions[0].transaction_id,'BET:BP-12345');
+assert.equal(openTx.transactions[0].kind,'BET');
+assert.equal(openTx.transactions[0].amount,1);
+assert.equal(openTx.transactions[0].currency,'ZMW');
+assert.equal(openTx.transactions[0].status,'PENDING');
+assert.equal(openTx.transactions[0].details.provider_ref,'BP-12345');
+assert.equal(openTx.transactions[0].details.market,'Match Winner');
+assert.equal(openTx.transactions[0].details.selection,'Home');
+assert.equal(openTx.transactions[0].details.odds,2.1);
+
+const settledTx=inspect({
+ url:'https://sports.example.invalid/?account=my-bets&state=Settled',title:'My Bets',
+ body:'Balance\nK 4.60\nDeposit\nMy Bets\nSettled Bets',
+ buttons:[element({text:'Deposit',label:'Deposit'})],
+ transactionBlocks:[element({text:'Bet ID BP-12345\nStake K 1.00\nStatus Won\nReturn K 2.10\nNet Win K 1.10\nMarket Match Winner\nSelection Home\nOdds 2.10'})]
+});
+assert.equal(settledTx.transactions.length,1);
+assert.equal(settledTx.transactions[0].transaction_id,'BET:BP-12345');
+assert.equal(settledTx.transactions[0].status,'SETTLED');
+assert.equal(settledTx.transactions[0].details.payout,2.1);
+assert.equal(settledTx.transactions[0].details.net_result,1.1);
+assert.equal(settledTx.transactions[0].details.outcome,'WON');
+
+const noRefTx=inspect({
+ url:'https://sports.example.invalid/?account=my-bets',title:'My Bets',
+ body:'Balance\nK 3.50\nDeposit\nMy Bets\nOpen Bets',
+ buttons:[element({text:'Deposit',label:'Deposit'})],
+ transactionBlocks:[element({text:'Stake K 1.00\nStatus Open\nMarket Match Winner\nSelection Home\nOdds 2.10'})]
+});
+assert.equal(noRefTx.transactions.length,0,'transaction without a stable provider reference must not be invented');
+console.log('WOLF_TRANSACTION_DOM_EVIDENCE_PASS');

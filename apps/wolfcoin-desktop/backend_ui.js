@@ -18,7 +18,10 @@ function updateAccount(x){
  a.financialCurrency=x.currency;
  a.balance=values.cash_balance!==undefined?Number(values.cash_balance):null;
  a.pending=values.pending_bets!==undefined?Number(values.pending_bets):null;
- a.pnl=values.realized_pnl!==undefined?Number(values.realized_pnl):null;
+ const txPnl=x.transaction_summary?.realized_pnl_complete&&x.transaction_summary?.realized_pnl!=null
+   ?Number(x.transaction_summary.realized_pnl):null;
+ a.pnl=values.realized_pnl!==undefined?Number(values.realized_pnl):txPnl;
+ a.pnlSource=values.realized_pnl!==undefined?'provider financial field':txPnl!==null?'explicit settled transaction net results':null;
  a.known=a.balance!==null&&Number.isFinite(a.balance);
  a.status=state.monitorPausedIds?.[a.id]?'paused':x.session_state==='PAUSED'?'unverified':x.session_state==='LOGGED_OUT'?((Number(x.observation_count)>0||a.status==='loggedout'||Date.parse(x.session_changed_at)>Date.parse(x.registered_at))?'loggedout':'unverified'):x.session_state==='ACTIVE'&&x.freshness==='CURRENT_UNVERIFIED'?'connected':'unverified';
  a.sync=x.session_state==='PAUSED'&&!state.monitorPausedIds?.[a.id]?'Revalidation required':x.freshness;
@@ -84,14 +87,19 @@ function audit(){return renderActivityRows(35);}
 function eventDetailDialog(record){
  if(!record)return;
  const x=record.detail||{},details=record.kind==='audit'?(x.detail||{}):x;
+ const txDetails=details?.details&&typeof details.details==='object'?details.details:{};
  const accountId=record.accountId;
  const fields=[
   ['Event',record.title],['Category',record.type],['Platform',record.accountName],
   ['Timestamp',record.when],['Status',record.status],['Amount',record.amount==null?'Not recorded':fmt(record.amount,record.currency)],
   ['Transaction ID',details.transaction_id],['Action / kind',details.action_kind||details.kind],
-  ['Market or instrument',details.instrument||details.market],
-  ['Selection / side',details.selection||details.side],
-  ['Odds / quote',details.quote||details.odds],
+  ['Provider reference',txDetails.provider_ref],
+  ['Market or instrument',details.instrument||details.market||txDetails.market],
+  ['Selection / side',details.selection||details.side||txDetails.selection],
+  ['Odds / quote',details.quote||details.odds||txDetails.odds],
+  ['Settlement outcome',txDetails.outcome],
+  ['Payout / return',txDetails.payout==null?null:fmt(txDetails.payout,record.currency)],
+  ['Net result',txDetails.net_result==null?null:fmt(txDetails.net_result,record.currency)],
   ['Decision ID',details.decision_id],
   ['Result reference',details.result_ref],
   ['Recorded evidence',details.source_observation_id||details.observation_id],

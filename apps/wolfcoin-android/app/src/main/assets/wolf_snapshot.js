@@ -117,6 +117,93 @@
    }
    return names.length===1?names[0]:null;
  }
+ function transactionCandidates(){
+  if(auth!=='probable_authenticated')return [];
+  const selector='[data-wolf-transaction],[data-bet-id],[data-betslip-id],[data-ticket-id],[data-transaction-id],article,[role=listitem],li';
+  const nodes=[...document.querySelectorAll(selector)].slice(0,500);
+  const out=[],seen=new Set();
+  const parseMoney=text=>{
+   const m=String(text||'').match(/\b(ZMW|K|ZK|USD|EUR|GBP)\s*([+-]?[0-9][0-9,]*(?:\.[0-9]{1,2})?)\b/i);
+   if(!m)return null;
+   const value=Number(m[2].replaceAll(',',''));
+   if(!Number.isFinite(value)||Math.abs(value)>1e12)return null;
+   const code=m[1].toUpperCase();
+   return {value,currency:['K','ZK','ZMW'].includes(code)?'ZMW':code};
+  };
+  const labeledMoney=(lines,re)=>{
+   for(let i=0;i<lines.length;i++){
+    if(!re.test(lines[i]))continue;
+    const own=parseMoney(lines[i]);
+    if(own)return own;
+    if(i+1<lines.length){const next=parseMoney(lines[i+1]);if(next)return next;}
+   }
+   return null;
+  };
+  const labeledText=(lines,re)=>{
+   for(let i=0;i<lines.length;i++){
+    const m=lines[i].match(re);
+    if(m?.[1])return m[1].trim().replace(/\s+/g,' ').slice(0,160);
+    if(re.test(lines[i])&&i+1<lines.length)return lines[i+1].trim().replace(/\s+/g,' ').slice(0,160);
+   }
+   return null;
+  };
+  for(const el of nodes){
+   if(!el?.getClientRects?.().length)continue;
+   const raw=redact(el.innerText||'').slice(0,6000);
+   const lines=raw.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+   if(lines.length<2||lines.length>90)continue;
+   let ref=String(el.dataset?.wolfTransaction||el.dataset?.betId||el.dataset?.betslipId||
+     el.dataset?.ticketId||el.dataset?.transactionId||'').trim();
+   if(!ref){
+    for(const line of lines){
+     const m=line.match(/^(?:bet(?:slip)?|ticket|transaction)\s*(?:id|reference|ref|no\.?|number)?\s*[:#-]?\s*([A-Za-z0-9][A-Za-z0-9_.:-]{3,80})$/i);
+     if(m){ref=m[1];break;}
+    }
+   }
+   if(!/^[A-Za-z0-9][A-Za-z0-9_.:-]{3,80}$/.test(ref))continue;
+   const stake=labeledMoney(lines,/^(?:stake|bet\s+amount|wager|amount)\b/i);
+   if(!stake||stake.value<0)continue;
+   const statusText=lines.find(x=>/^(?:status|state)\b/i.test(x))||
+     lines.find(x=>/^(?:open|pending|active|settled|won|lost|void|cancelled|canceled|cashed\s*out)$/i.test(x));
+   if(!statusText)continue;
+   let status=null,outcome=null;
+   if(/\b(?:open|pending|active)\b/i.test(statusText))status='PENDING';
+   else if(/\b(?:cancelled|canceled)\b/i.test(statusText)){status='CANCELLED';outcome='CANCELLED';}
+   else if(/\b(?:settled|won|lost|void|cashed\s*out)\b/i.test(statusText)){
+    status='SETTLED';
+    if(/\bwon\b/i.test(statusText))outcome='WON';
+    else if(/\blost\b/i.test(statusText))outcome='LOST';
+    else if(/\bvoid\b/i.test(statusText))outcome='VOID';
+    else if(/\bcashed\s*out\b/i.test(statusText))outcome='CASHED_OUT';
+   }
+   if(!status)continue;
+   const id='BET:'+ref;
+   if(id.length>95||seen.has(id))continue;
+   seen.add(id);
+   const payout=labeledMoney(lines,/^(?:return|returns|payout|paid\s+out)\b/i);
+   const net=labeledMoney(lines,/^(?:net\s+(?:win|result|profit|loss)|profit\s*\/?\s*loss|p\s*\/?\s*l)\b/i);
+   let netValue=net?.value??null;
+   if(net&&/\b(?:loss)\b/i.test(lines.find(x=>/^(?:net\s+(?:win|result|profit|loss)|profit\s*\/?\s*loss|p\s*\/?\s*l)\b/i.test(x))||'')&&netValue>0)
+    netValue=-netValue;
+   const market=labeledText(lines,/^market\s*[:=-]?\s*(.*)$/i);
+   const selection=labeledText(lines,/^(?:selection|pick)\s*[:=-]?\s*(.*)$/i);
+   let odds=null;
+   for(const line of lines){
+    const m=line.match(/^odds\s*[:=-]?\s*([0-9]+(?:\.[0-9]+)?)$/i);
+    if(m){const n=Number(m[1]);if(Number.isFinite(n)&&n>0&&n<=10000)odds=n;break;}
+   }
+   const details={provider_ref:ref};
+   if(market)details.market=market;
+   if(selection)details.selection=selection;
+   if(odds!==null)details.odds=odds;
+   if(payout&&payout.currency===stake.currency)details.payout=payout.value;
+   if(net&&net.currency===stake.currency)details.net_result=netValue;
+   if(outcome)details.outcome=outcome;
+   out.push({transaction_id:id,kind:'BET',amount:stake.value,currency:stake.currency,status,
+     occurredAt:null,details,verification:'candidate_only',source:'visible_bet_record'});
+  }
+  return out;
+ }
  function opportunityCandidates(){
   const candidates=[],used=new Set();
   const balanceCurrency=candidate('balance')?.currency;
@@ -217,10 +304,11 @@
    category,classificationBasis:basis,affordances,identifiedBy:'visible_dom',
    verification:'candidate_only'};
  }
+ const transactions=transactionCandidates();
  const opportunities=opportunityCandidates();
  const marketQuotes=publicMarketQuotes();
  return {url:location.href,title:document.title,documentReady:document.readyState,visibleText:all.slice(0,12000),elementCount:document.querySelectorAll('*').length,
   auth,authEvidence:{loginFormVisible:loginForm,logoutControlVisible:signout,signInControlVisible:signin,accountHeaderVisible:accountHeader,accountPanelAuthenticated,compactWalletAuthenticated,balanceHeaderAuthenticated},
-  candidates:{balance:candidate('balance'),pending:candidate('pending'),pnl:candidate('pnl')},identity:identityCandidate(),opportunities,marketQuotes,platformDiscovery:platformDiscovery(opportunities,marketQuotes),observedAt:new Date().toISOString(),
+  candidates:{balance:candidate('balance'),pending:candidate('pending'),pnl:candidate('pnl')},identity:identityCandidate(),transactions,opportunities,marketQuotes,platformDiscovery:platformDiscovery(opportunities,marketQuotes),observedAt:new Date().toISOString(),
   provenance:'browser visible DOM; heuristic candidates not independently verified'};
 })()
