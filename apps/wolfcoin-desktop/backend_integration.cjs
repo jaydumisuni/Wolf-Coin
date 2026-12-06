@@ -1,6 +1,7 @@
 'use strict';
 /* Browser evidence -> signed backend bridge, using the existing app backend contract. */
 const crypto=require('node:crypto');
+const sovereign=require('./sovereign_core.cjs');
 function uid(prefix){return prefix+'_'+crypto.randomUUID().replace(/-/g,'')}
 function scope(a){
  if(!a||!a.id)throw Error('Account ID required');
@@ -128,19 +129,22 @@ class WolfAppIntegration{
   return this.request('account.remove',scope(a));
  }
  async snapshot(){
-  const [accounts,finance,activity]=await Promise.all([
-    this.request('accounts.list',{}),this.request('financial.overview',{}),this.request('activity.list',{limit:100})
+  const [accounts,finance,activity,learning]=await Promise.all([
+    this.request('accounts.list',{}),this.request('financial.overview',{}),
+    this.request('activity.list',{limit:100}),this.request('learning.snapshot',{})
   ]);
-  const history=[];
+  const history=[],self=[];
   for(const a of accounts.accounts){
    const d={domain:a.domain,account_id:a.account_id};
-   const [transactions,observations]=await Promise.all([
+   const [transactions,observations,selfState]=await Promise.all([
     this.request('financial.history',{...d,kind:'TRANSACTIONS',limit:150}),
-    this.request('financial.history',{...d,kind:'OBSERVATIONS',limit:150})
+    this.request('financial.history',{...d,kind:'OBSERVATIONS',limit:150}),
+    this.request('self.snapshot',d)
    ]);
    history.push({domain:a.domain,account_id:a.account_id,transactions:transactions.entries,observations:observations.entries});
+   self.push(selfState);
   }
-  return {schema:'wolf.host.snapshot.v1',accounts:accounts.accounts,finance,activity:activity.events,history};
+  return {schema:'wolf.host.snapshot.v2',accounts:accounts.accounts,finance,activity:activity.events,history,self,learning};
  }
  async proposal(p){
   const available=await this.request('accounts.list',{});
@@ -155,18 +159,69 @@ class WolfAppIntegration{
   const amount=p.proposed_amount;
   if(amount===undefined||amount===null||String(amount).trim()==='')
     return {status:'NEED_ACTION_AMOUNT',next_step:'SPECIFY_AMOUNT',candidate:p.candidate};
+  const decisionId=p.id?.replace(/[^A-Za-z0-9_.:-]/g,'_').slice(0,95)||uid('decision');
+  let frozen=null,analysis=null;
+  if(kind==='PLACE_BET'||kind==='PLACE_TRADE'){
+   const a=p.analysis||{};
+   if(a.estimatedProbability===undefined||a.estimatedProbability===null){
+    return {status:'NEED_DECISION_ANALYSIS',next_step:'CALIBRATED_PROBABILITY_REQUIRED',
+      decision_id:decisionId,candidate:p.candidate,
+      required:['estimatedProbability','outcomes','unknowns','falsifiers']};
+   }
+   const learning=await this.request('learning.snapshot',{});
+   const bankroll=Number(found.latest_financial?.fields?.cash_balance??0);
+   const openExposure=Number(found.latest_financial?.fields?.pending_bets??
+     found.transaction_summary?.pending_stake??0);
+   const outcomes=a.outcomes||p.candidate?.marketOutcomes||[];
+   const evidenceSha=latest.evidence_sha256;
+   const capsule=sovereign.buildDecisionCapsule({
+    decisionId,observationId:latest.observation_id,instrument,
+    marketId:String(p.candidate?.market||instrument),selectionId:String(p.candidate?.selection||p.candidate?.side||'selection'),
+    odds:Number(p.candidate?.quote??a.odds),
+    estimatedProbability:Number(a.estimatedProbability),outcomes,
+    bankroll,openExposure,proposedAmount:Number(amount),
+    confidence:Number(a.confidence??a.estimatedProbability),
+    unknowns:a.unknowns||[],conflicts:a.conflicts||[],falsifiers:a.falsifiers||[],
+    resources:a.resources||{},maxStakeFraction:a.maxStakeFraction??1,
+    correlatedExposure:a.correlatedExposure??0,
+    maxCorrelatedExposureFraction:a.maxCorrelatedExposureFraction??1,
+    providerState:(found.session_state==='ACTIVE'&&found.freshness==='CURRENT_UNVERIFIED')?'READY':'NOT_READY',
+    strategyGeneration:learning.active_generation,evidenceSha256:evidenceSha
+   });
+   analysis=capsule;
+   frozen=await this.request('decision.capsule.freeze',{
+    domain:found.domain,account_id:found.account_id,decision_id:decisionId,
+    observation_id:latest.observation_id,instrument,
+    market_id:capsule.marketId,selection_id:capsule.selectionId,
+    odds_decimal:String(capsule.oddsDecimal),
+    estimated_probability:String(capsule.estimatedProbability),
+    implied_probability:String(capsule.impliedProbability),
+    market_probability:capsule.marketProbability===null?null:String(capsule.marketProbability),
+    expected_value:String(capsule.expectedValue),confidence:String(capsule.confidence),
+    bankroll:String(capsule.bankroll),open_exposure:String(capsule.openExposure),
+    proposed_amount:String(capsule.proposedAmount),unknowns:capsule.unknowns,
+    falsifiers:capsule.falsifiers,reason_codes:capsule.reasonCodes,
+    recommendation:capsule.recommendation,strategy_generation:capsule.strategyGeneration,
+    evidence_sha256:capsule.evidenceSha256,cognition_tier:capsule.cognitionTier,
+    model_required:capsule.modelRequired
+   });
+   if(capsule.recommendation!=='ACT'){
+    return {status:'ABSTAINED',decision_id:decisionId,capsule:frozen,analysis,
+      browser_action_executed:false,reason:capsule.reasonCodes};
+   }
+  }
   const payload={
     domain:found.domain,account_id:found.account_id,
-    decision_id:p.id?.replace(/[^A-Za-z0-9_.:-]/g,'_').slice(0,95)||uid('decision'),
-    observation_id:latest.observation_id,
-    instrument,action_kind:kind,
-    proposed_amount:String(amount),
+    decision_id:decisionId,observation_id:latest.observation_id,
+    instrument,action_kind:kind,proposed_amount:String(amount),
     ...(p.money_budget!==undefined?{money_budget:String(p.money_budget)}:{}),
     ...(p.browser_capabilities?{browser_capabilities:p.browser_capabilities}:{}),
     ...(p.platform_permissions?{platform_permissions:p.platform_permissions}:{})
   };
-  return this.request('decision.propose',payload);
+  const result=await this.request('decision.propose',payload);
+  return {...result,capsule:frozen,analysis};
  }
+
 
 }
 module.exports={WolfAppIntegration,scope,normalizedFields,normalizedTransactionCandidate,platform};

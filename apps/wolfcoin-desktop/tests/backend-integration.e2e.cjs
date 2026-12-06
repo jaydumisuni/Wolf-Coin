@@ -43,6 +43,9 @@ const backend=new WolfNativeBackend({stateDir,moduleDir:path.join(__dirname,'..'
  assert(full.activity.length>=3);
  const candidate={id:'test_bet_01',accountId:acct.id,platform:acct.name,
    candidate:{kind:'bet',side:'back',market:'Fixture Match',selection:'Home',quote:2.1,currency:'ZMW'},
+   analysis:{estimatedProbability:0.60,confidence:0.60,
+     outcomes:[{selection:'Home',odds:2.1},{selection:'Away',odds:1.9}],
+     unknowns:[],conflicts:[],falsifiers:['fixture_lineup_change']},
    proposed_amount:'10',money_budget:'100',
    browser_capabilities:['PLACE_BET'],platform_permissions:['TRANSACT']};
  const decision=await app.proposal(candidate);

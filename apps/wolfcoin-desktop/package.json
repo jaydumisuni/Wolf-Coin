@@ -1,6 +1,6 @@
 {
   "name": "wolfcoin-desktop-host",
-  "version": "0.9.16-dev",
+  "version": "0.9.17-dev",
   "private": true,
   "description": "Wolf-Coin UI host: Windows/Linux Chromium, persistent per-account browser profiles",
   "main": "main.cjs",
@@ -8,7 +8,7 @@
     "start": "electron .",
     "package:windows": "electron-builder --win nsis",
     "package:linux": "electron-builder --linux AppImage deb",
-    "check": "node --check main.cjs && node --check preload.cjs",
+    "check": "node --check main.cjs && node --check preload.cjs && node --check backend_integration.cjs && node --check sovereign_core.cjs",
     "test:fixture": "node test_fixture.cjs"
   },
   "devDependencies": {
@@ -26,6 +26,7 @@
       "README.md",
       "wolf_snapshot.js",
       "snapshot_readiness.cjs",
+      "sovereign_core.cjs",
       "wolf_vault.cjs",
       "backend_host.cjs",
       "backend_integration.cjs",
