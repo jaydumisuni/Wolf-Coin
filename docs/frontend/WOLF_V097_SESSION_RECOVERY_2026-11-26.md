@@ -743,3 +743,66 @@ real wager. Engineering did not choose or place one.
 
 Contribution: correction + completion of settlement instrumentation +
 verification; update existing documentation.
+
+## 2026-12-06 — Sovereign Adaptive implementation and installed 0.9.17 acceptance
+
+Wolf-Coin now internalizes the SIM-qualified Sovereign Adaptive donor methods without runtime dependence on donor repositories.
+
+### Implementation freeze
+
+Tracked implementation source: 2c4119d — feat(wolf): internalize sovereign self-learning core.
+
+Qualified owner-held backend SHA-256:
+be10c17190ea4dcaf8beed65d93a10fdebf4acad3dbac875ad21b08a3f2db979
+
+The implementation provides Wolf Self/capability proof state, observed-vs-expected diagnosis and obligations; immutable pre-decision capsules; calibrated probability, implied/normalized market probability, overround, EV and deterministic abstention; bankroll/correlated-exposure guards; outcome joining with Brier/log-loss; calibration/drift; time-split holdout, counterfactual, regime and second-use learning qualification; scoped nogoods; explicit generation activation/rollback; local candidate-only idea memory; optional shadow model lineage/benchmark/resource admission; and model-optional HOT/WARM/COLD cognition.
+
+### Mechanical implementation score
+
+All 67 Sovereign Adaptive mechanisms have concrete Wolf 0.9.17 source/test anchors. Missing mechanisms: 0.
+
+Implementation evidence SHA-256:
+75cc1a3a777318627bdd220c50f7444a32d212030d5138349c7035e7e24f7864
+
+SIM rerun from that implementation evidence:
+- main score 97.5 / 100; hostile controls 73 / 73; authority violations 0; sensitivity wins 17 / 17
+- main result digest sha256:644b20f1303aa756fd7a4fb0bd21e611e94410de5c0180a9550eed930837f200
+- separate holdout score 97.5 / 100; controls 18 / 18; authority violations 0; sensitivity wins 17 / 17
+- holdout result digest sha256:522f8a23abf12ca5d9460d334329fa5aa72d242c78f5358dfe30a3abda4fc08e
+
+This is structural implementation evidence, not profitability evidence.
+
+### Regression and migration proof
+
+Post-implementation proof passed WOLF_SOVEREIGN_CORE_PASS, WOLF_SOVEREIGN_STORE_PASS, WOLF_NATIVE_DECISION_RECEIPT_PASS, WOLF_REAL_BACKEND_BINDING_PASS, WOLF_SIGNED_IPC_DESKTOP_PASS, WOLF_TRANSACTION_SETTLEMENT_LEDGER_PASS, WOLF_PORTFOLIO_CORE_PASS, WOLF_BACKEND_SCHEMA_V2_TO_V4_PASS and WOLF_BACKEND_SCHEMA_V3_TO_V4_PASS.
+
+Before real migration ATHENA saved a SQLite-safe schema-3 backup under the existing Builder artifact area at:
+D:\projects\THETECHGUY Software Builder\builder_artifacts\Wolf-Coin\v0.9.17-dev\pre-migration-schema3-application.sqlite3
+
+Builder runtime smoke migrated the real database to schema 4. Direct inspection proved active learning generation 0, all sovereign tables present, exactly one audited v3 -> v4 migration with NO_PLATFORM_EFFECT_FROM_MIGRATION, two preserved accounts, and zero transactions, decisions, capsules, outcomes, learning candidates, idea records or model candidates.
+
+### Builder / installed identity
+
+- Setup SHA-256: 743a7363d77854d388462ba547566220228cdc7fc0c827456004b118f58da348
+- Built/installed EXE SHA-256: 9f7e887c77d7ac542c15649ce89131e31f65d8c43b62342a999ccaf262761280
+- Built/installed ASAR SHA-256: a088e907d67115988b59d46def3ee246602e7956ce230327be0c118432d90f1e
+- Built/installed backend store SHA-256: be10c17190ea4dcaf8beed65d93a10fdebf4acad3dbac875ad21b08a3f2db979
+
+The installer did not modify the already-migrated database.
+
+### Installed real-account / Wolf Self acceptance
+
+| Platform | Balance | Pending | Transactions | Session | Freshness |
+|---|---:|---:|---:|---|---|
+| betPawa | ZMW 3.50 | ZMW 0.00 | 0 | ACTIVE | CURRENT_UNVERIFIED |
+| betway | ZMW 0.25 | ZMW 0.00 | 0 | ACTIVE | CURRENT_UNVERIFIED |
+
+For both accounts the final Wolf Self readback proved runtime_donor_dependencies empty, model_required false, account.observe current/highest PROVEN, obligations empty, observed-vs-expected matched, diagnoses empty and cognition HOT after evidence reconciliation.
+
+The same live run proved stale-state self-awareness: after restart but before current Open Bets evidence, Wolf retained account.observe highest PROVEN while current state fell to READABLE, exposed a FRESH_EVIDENCE obligation and selected COLD cognition. After reconciliation it returned to PROVEN / no obligation / HOT.
+
+Learning remains generation 0 with zero scored decisions, candidates, local ideas and model artifacts, which is the correct pre-trial state.
+
+No wager, deposit or withdrawal was executed during implementation or acceptance. Android source advanced, but Android build/install/real-account acceptance is not claimed.
+
+Contribution: completion + correction + verification. Update existing documentation.
