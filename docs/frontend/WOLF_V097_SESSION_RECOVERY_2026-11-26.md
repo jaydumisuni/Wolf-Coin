@@ -601,3 +601,145 @@ Android real-account operation.
 
 Contribution: completion + correction + verification; update existing
 documentation.
+
+
+## 2026-12-06 — settlement-ledger gap closed; installed 0.9.16 acceptance
+
+This update closes the accounting/instrumentation gap required before a
+controlled real-money trial. It does not claim that Wolf has already placed or
+settled a real wager. No wager, deposit, withdrawal or other financial action
+was performed during this engineering work.
+
+### Source freeze
+
+Public source was frozen at dc8b125 (fix(wolf): capture provider settlement
+ledger). The change adds:
+
+- provider-visible transaction candidate extraction gated by a stable provider
+  reference, explicit stake amount and explicit transaction state;
+- PENDING -> SETTLED/CANCELLED transaction continuity by provider reference;
+- optional provider settlement details: provider reference, market, selection,
+  odds, payout/return, net result and outcome;
+- immutable captured transaction details: a later contradictory payout/result
+  is rejected rather than silently rewritten;
+- transaction-derived realized P/L only when every settled bet in scope has an
+  explicit provider net-result field;
+- UI fallback to that complete explicit transaction-derived P/L when no direct
+  provider financial P/L field exists;
+- provider transaction details in Activity/transaction detail view;
+- Android observer/source parity for the shared read-only evidence path.
+
+Desktop and Android owner-held backend copies are byte-identical at:
+
+de02dd4b508e15ad328e5cc97b339cbb09a1f89cf336512c3d77af4770d88867
+
+Desktop identity is 0.9.16-dev. Android source identity is also
+0.9.16-dev / versionCode 26, but Android was not built, installed or
+real-account-qualified by this work.
+
+### Backend schema v3
+
+Application-store schema advanced from v2 to v3 through an additive migration.
+The existing app_transactions rows are preserved and gain
+details_json NOT NULL DEFAULT '{}'. The migration is audit-recorded with
+execution_status=NO_PLATFORM_EFFECT_FROM_MIGRATION.
+
+A dedicated legacy-v2 fixture proved:
+- schema 2 -> 3 migration;
+- an existing PENDING transaction survives unchanged;
+- the new details field defaults to {};
+- transaction summary remains readable after migration.
+
+On ATHENA, Builder runtime smoke started the 0.9.16 backend before installation
+and therefore exercised the real local database migration. The audit entry is:
+
+- event: schema.migrate
+- from: 2
+- to: 3
+- transaction_details_added: true
+- happened_at: 2026-12-06T11:41:39.289874+00:00
+
+Both registered real accounts remained present and the transaction count
+remained zero through migration.
+
+### Regression proof
+
+The following gates passed before Builder qualification:
+
+- WOLF_TRANSACTION_DOM_EVIDENCE_PASS
+  - open provider bet -> stable transaction candidate;
+  - same provider reference -> settled candidate;
+  - no provider reference -> no invented transaction.
+- WOLF_TRANSACTION_SETTLEMENT_LEDGER_PASS
+  - PENDING bet stored;
+  - same provider reference settled;
+  - payout/net result/outcome persisted;
+  - complete explicit net results produce realized P/L;
+  - later balance-only observations preserve settlement accounting;
+  - contradictory captured settlement details are rejected.
+- WOLF_BACKEND_SCHEMA_V2_TO_V3_PASS
+- existing backend integration, account revalidation and snapshot-readiness
+  regressions remained green.
+- desktop JavaScript syntax checks and both owner-held backend Python compile
+  checks passed.
+
+### Builder and installed identity
+
+The existing THETECHGUY Builder produced and runtime-smoke-qualified the
+Windows 0.9.16 candidate.
+
+- Setup SHA-256:
+  74a464fa6cca73589d253598ca2ce73deb8e27bf42ef46797d759c54da3ab2e1
+- Built/installed EXE SHA-256:
+  cd7c73d4afc1a60367e736f4f4b41b6407adfe0faca28729a4b90f749182d48d
+- Built/installed ASAR SHA-256:
+  4d365d7cd7f5a154058d46762730bc075b0c26cda09bdaff6a99e153d29f51bd
+- Built/installed owner-held backend SHA-256:
+  de02dd4b508e15ad328e5cc97b339cbb09a1f89cf336512c3d77af4770d88867
+
+The NSIS outer stub returned exit code 2 while its installer child continued;
+the child then completed and installed 0.9.16 successfully. Final installed
+hashes match Builder output exactly.
+
+### Real-account no-false-positive acceptance
+
+Installed 0.9.16 was exercised against the two preserved ATHENA provider
+profiles.
+
+Open Bets readback:
+
+| Platform | Balance | Pending | Session | Freshness | Stored transactions |
+|---|---:|---:|---|---|---:|
+| betPawa | ZMW 3.50 | ZMW 0.00 | ACTIVE | CURRENT_UNVERIFIED | 0 |
+| betway | ZMW 0.25 | ZMW 0.00 | ACTIVE | CURRENT_UNVERIFIED | 0 |
+
+The provider empty-settlement surfaces were then opened read-only:
+
+- betPawa /bets/settled explicitly reported no settled betslips.
+- betway ?account=my-bets&state=Settled&page=0 explicitly reported no
+  available bets for the account.
+
+After synchronizing those settled/history surfaces, both backend transaction
+counts remained zero and both transaction summaries remained:
+
+- pending bet count: 0;
+- settled bet count: 0;
+- payout total: not recorded;
+- realized P/L: not recorded.
+
+This proves the new ledger does not fabricate transactions from the current
+empty real accounts.
+
+### Remaining acceptance boundary
+
+Wolf is now instrumented for a controlled trial: after a user-created wager,
+the read-only evidence path can record a provider reference/stake while open
+and then reconcile the same reference after settlement, including explicit
+payout/net-result/outcome where the provider exposes them.
+
+The actual real-wager settlement path is not yet physically proven because the
+current accounts contain no wager. That next proof requires a user-initiated
+real wager. Engineering did not choose or place one.
+
+Contribution: correction + completion of settlement instrumentation +
+verification; update existing documentation.
