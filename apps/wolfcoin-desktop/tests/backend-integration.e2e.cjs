@@ -17,11 +17,29 @@ const backend=new WolfNativeBackend({stateDir,moduleDir:path.join(__dirname,'..'
    balance:{value:750,currency:'ZMW'},pending:{value:100,currency:'ZMW'},pnl:{value:60,currency:'ZMW'}
  },identity:{displayName:'Alex Example',label:'Account Holder'},opportunities:[]};
  const observation=await app.observe(acct,snapshot);
+ const activeSince=observation.account.session_changed_at;
  assert.equal(observation.account.latest_financial.fields.cash_balance,'750');
  assert.equal(observation.overview.currency_totals.ZMW.cash_balance,'750');
+ const secondStamp=new Date(Date.parse(stamp)+500).toISOString();
+ const balanceOnly={...snapshot,observedAt:secondStamp,candidates:{
+   balance:{value:755,currency:'ZMW'},pending:null,pnl:null
+ }};
+ const continuity=await app.observe(acct,balanceOnly);
+ assert.equal(continuity.account.latest_financial.fields.cash_balance,'755');
+ assert.equal(continuity.account.latest_financial.fields.pending_bets,'100',
+   'newer balance-only page must not erase current pending exposure');
+ assert.equal(continuity.account.latest_financial.fields.realized_pnl,'60',
+   'newer balance-only page must not erase current realized P/L');
+ assert.equal(continuity.account.session_changed_at,activeSince,
+   'same ACTIVE browser session must preserve its transition boundary');
+ assert.equal(continuity.account.latest_financial.aggregation,'LATEST_KNOWN_PER_FIELD');
+ assert.equal(Date.parse(continuity.account.latest_financial.field_evidence.pending_bets.observed_at),Date.parse(stamp));
+ assert.equal(continuity.account.freshness,'CURRENT_UNVERIFIED');
+ assert.equal(continuity.overview.currency_totals.ZMW.cash_balance,'755');
+ assert.equal(continuity.overview.currency_totals.ZMW.pending_bets,'100');
  const full=await app.snapshot();
  assert.equal(full.accounts.length,1);
- assert.equal(full.history[0].observations.length,1);
+ assert.equal(full.history[0].observations.length,2);
  assert(full.activity.length>=3);
  const candidate={id:'test_bet_01',accountId:acct.id,platform:acct.name,
    candidate:{kind:'bet',side:'back',market:'Fixture Match',selection:'Home',quote:2.1,currency:'ZMW'},
@@ -52,7 +70,7 @@ const backend=new WolfNativeBackend({stateDir,moduleDir:path.join(__dirname,'..'
  const again=new WolfNativeBackend({stateDir,moduleDir:path.join(__dirname,'..','backend-runtime')});
  try{await again.start();const read=await new WolfAppIntegration(again).snapshot();
  assert.equal(read.accounts.length,1);
- assert.equal(read.history[0].observations.length,1);
+ assert.equal(read.history[0].observations.length,2);
  }finally{await again.stop()}
  console.log('WOLF_REAL_BACKEND_BINDING_PASS '+JSON.stringify({hostSigned:true,registered:1,financialSnapshot:true,activity:true,logoutPreserved:true,restartPreserved:true}));
  }finally{await backend.stop();fs.rmSync(stateDir,{recursive:true,force:true})}
