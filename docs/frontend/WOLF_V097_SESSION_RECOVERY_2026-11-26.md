@@ -1,161 +1,4 @@
-# Wolf-Coin 0.9.7-dev — read-only account recovery candidate
-
-ATHENA's installed v0.9.6 showed the actual authenticated account wallet with
-K3.50, while Wolf's two registered sports accounts were PAUSED and no financial
-observations had been stored. No actual wager or funds movement was performed.
-
-Corrections: distinguish startup revalidation from an explicitly owner-paused
-account; revalidate eligible profiles rather than exclude them from refresh;
-recognize a compact, unlabeled currency amount in a bounded account panel only
-when supported by visible account controls and a unique currency amount; retain
-same-origin account/statement pages during read-only refresh; prevent skipped
-snapshots from triggering a stale follow-up; ensure desktop registration precedes
-capture. Android and desktop observation scripts are byte-identical. Android
-read-only refresh waits for the matching account, origin and complete document,
-rather than a fixed 170ms delay. No financial execution or learning capability
-was added by this change.
-
-Proof: source DOM and session-policy checks passed, including public price,
-ambiguous amounts, sign-in page and late panel cases. A real isolated Chromium
-fixture and signed backend recovered PAUSED → ACTIVE with synthetic K3.50,
-two recorded observations, and the same account page preserved. The fixture
-simulates host-startup revalidation; it is not a real provider settlement or
-physical Android test. Earlier attempts exposed a sandbox-helper permission
-failure, an occupied fixture-only debugging port, and concatenated button
-text; the final controlled run uses a distinct profile/port and semantic
-control labels. Private evidence: `.workspace/proof-history/session-recovery-20261126/`.
-
-The release version is 0.9.7-dev (Android versionCode 19). Do not deploy a preview
-or omit the owner-held D-XQT and exact previously installed backend source.
-Production package identity, installed real-account readback and Android runtime
-qualification remain separate acceptance gates until proven. Contribution:
-correction, verification and update existing frontend documentation.
-
-## 2026-11-27 — installed development deployment
-
-Source freeze: `3add4cda6f90d6955fb8b4b210f535af3e68d9e5`.
-
-- **KRATOS:** Builder Linux DEB succeeded; system `wolf-coin` upgraded
-  from 0.9.6~dev1 to 0.9.7~dev. Actual installed application payload
-  matches the staged source; the visible native window and backend
-  database were confirmed. The new package uses `/opt/Wolf-Coin` and
-  the system alternative points there. The DEB carried the setuid
-  sandbox bit, but the installed mode was 0755; restored root-owned
-  4755 to match the established installation before normal launch.
-  Package SHA-256: `e56f771789d22351892e9c7fb152f3e7ce04fb90dd353baa6548d3c9c9ee7880`.
-  Previous DEB retained for rollback. Builder packaging used the
-  cached runtime and existing shared tooling, not a new installer engine.
-- **ATHENA:** Builder windows-exe target completed with exit 0 after
-  a retry outside the initial terminal timeout. Standard Builder NSIS
-  installer completed exit 0. Installed exe file version 0.9.7-dev;
-  main window running from the normal per-user installation path.
-  Installed exe, ASAR, and unpacked backend store matched the Builder
-  output byte-for-byte. Installer SHA-256:
-  `7411038eb6c49367c015f9381860e884464c8a34d185cfecfb3b21322daf69c9`.
-  Existing two registered account records were preserved; both remain
-  PAUSED without observed balances at this readback. Actual wallet
-  synchronization is NOT accepted by the installation check. Windows
-  development installer is unsigned. Builder log and artifact retained
-  in the existing local Wolf-Coin release directory.
-- **Android:** Builder release APK compiled; existing main application
-  on emulator-5580 (Android 15) was 0.9.3-dev, code 14, signed with the
-  original main-app debug certificate. Matching-key `adb install -r`
-  succeeded: 0.9.7-dev, code 19, original firstInstallTime unchanged,
-  installed APK hash matched the signed package. Overview rendered
-  with 13 retained account registrations after a transient emulator
-  System UI ANR. No uninstall or data clear was performed. The separate
-  QA variant (0.9.6, distinct signing key) remains untouched. Main APK
-  SHA-256: `df5159277423dde0bcc4294acca55d6e0dc772c358cc93aff20979cfa92db738`.
-  No physical Android device was connected. This is development signing,
-  not production distribution qualification.
-
-Installation gate passed on both desktops and the existing Android
-emulator. Actual provider synchronization, live settlement, autonomous
-financial execution and profitability are outside this deployment proof
-and remain unverified. No funds moved. Local proof:
-`.workspace/proof-history/session-recovery-20261126/deployment-linux-android.txt`.
-
-## 2026-11-27 — actual ATHENA read-only wallet acceptance
-
-After the independent Oracle desktop-control recovery, all 15 installed donor
-files matched their manifest, and Oracle pointer actions were accepted and
-visibly changed the native application. No Oracle source or policy changes
-were made by this Wolf-Coin session.
-
-Actual authenticated provider account panel showed ZMW 3.50. Installed
-v0.9.7-dev captured two observations and reported ACTIVE with cash_balance
-3.5 in the persistent application database. The provider statement page
-showed an empty history and the betslip was empty. A clean application
-restart preserved three observations and the last-known amount; host startup
-correctly required revalidation. Reopening the preserved browser statement
-page and its account panel, without credentials or another manual login,
-produced a fourth observation and returned the backend session to ACTIVE.
-Latest verified observation: 2026-11-27T02:21:40.468000+00:00, balance 3.5,
-transaction count 0. The account panel was opened manually; unattended
-startup revalidation without this interaction is not established. No
-transaction capture or real settlement qualification can be claimed from
-an empty provider statement. No bet, deposit, withdrawal, or trade was made.
-Android acceptance remains deferred per owner instruction. Contribution:
-verification and update existing documentation.
-
-## 2026-11-27 — accounting and installed-package qualification
-
-- Ten isolated accounting regressions passed both on the separate native
-  readback source branch (87e1bcc) and on the actual installed KRATOS backend
-  loaded from `/opt/Wolf-Coin/resources/app/backend-runtime`. These cover
-  ingestion of reported records, pending/settled deduplication, conflict
-  rejection, history isolation/pagination and currency boundaries.
-- The installed KRATOS executable (not source Electron) passed the existing
-  compact wallet/revalidation fixture, using a loopback-only website, separate
-  profile and backend, and normal Chromium sandbox. The synthetic amount was
-  3.50; session PAUSED -> ACTIVE, two observations, same account page retained.
-- Six existing readback regressions on 87e1bcc passed with synthetic evidence.
-  They establish reported status linkage, not external settlement truth or
-  realized profit. That branch is distinct from the installed backend.
-- Six historical evidence-integrity regressions passed: coverage, sealed
-  report identity, future-date rejection and journal immutability. No model
-  optimization or claim of predictive profitability was performed.
-- Android emulator still runs v0.9.7-dev, code 19. Installed APK hash matches
-  the retained release, and its packaged observer is byte-identical to the
-  desktop observer. This is artifact/runtime smoke evidence, not a native
-  Android account-flow or physical device acceptance.
-
-Live provider transaction ingestion and transaction-derived P/L remain
-unqualified: the previously observed real account statement contained no
-transactions. Betway authentication, unattended restart recovery and live
-settlement have not been established. Production qualification is not claimed.
-No new financial actions or autonomous execution capabilities were introduced.
-Proof logs: `ledger-qualification.log`, `installed-ledger-qualification.log`,
-`installed-native-recovery.log`, `settlement-evidence-qualification.log`,
-`historical-evidence-integrity.log` in the existing project proof directory.
-Contribution: verification; update existing documentation.
-
-## 2026-11-27 — v0.9.8-dev chat deployment and acceptance
-
-Source generation: eea8b97090faa213ee96602c85bf44a256cea4ac.
-The Wolf logo opens the native product's conversation; Android uses the
-floating Talk to Wolf launcher and a compact browser-header entry point.
-Wolf is the product identity; iAM-derived cognition is an internal faculty,
-not a separate assistant or identity.
-
-- Existing Builder Windows, Linux and Android targets completed with exit
-  code 0. Windows and Android terminal timeouts were reconciled against
-  actual package/build evidence. Android used the existing development key.
-- ATHENA: installed 0.9.8-dev, ASAR hash matched the staged artifact
-  (8435b055cd850f431b081b77be46d69c2e9b9c5317c5cd5ffd45198b72ba465d).
-  Actual installed conversation showed a user greeting and Wolf's response.
-  Oracle proof run: wolf-v098-windows-visible.
-- KRATOS: installed 0.9.8~dev, HTML payload matched frozen desktop assembly
-  (627e789dbf7b4735b079b64c9230b2b6d038c09e4e7858daa94a018395d2f06d).
-  Restored the package's root-owned Chromium sandbox mode 4755.
-  Installed executable passed the chat navigation, preference, reopen
-  and responsive-layout test in an isolated test profile.
-  Proof: v098-chat-installed-linux.log.
-- Android emulator: installed versionCode 20 and base APK matched retained
-  release SHA-256 3cadc2424963b6934d052d66a5c902408d3449db5ccbca86569e9b1fb1704e05.
-  Actual launcher opened the conversation, typed message was accepted,
-  and capability response was visibly rendered. Accessibility XML omitted
-  scroll-log text; screenshot independently confirmed the response.
+tly confirmed the response.
   Oracle proof run: wolf-v098-android-chat-proof.
   Physical Android device acceptance not performed.
 
@@ -743,3 +586,66 @@ real wager. Engineering did not choose or place one.
 
 Contribution: correction + completion of settlement instrumentation +
 verification; update existing documentation.
+
+## 2026-12-06 — Sovereign Adaptive implementation and installed 0.9.17 acceptance
+
+Wolf-Coin now internalizes the SIM-qualified Sovereign Adaptive donor methods without runtime dependence on donor repositories.
+
+### Implementation freeze
+
+Tracked implementation source: 2c4119d — feat(wolf): internalize sovereign self-learning core.
+
+Qualified owner-held backend SHA-256:
+be10c17190ea4dcaf8beed65d93a10fdebf4acad3dbac875ad21b08a3f2db979
+
+The implementation provides Wolf Self/capability proof state, observed-vs-expected diagnosis and obligations; immutable pre-decision capsules; calibrated probability, implied/normalized market probability, overround, EV and deterministic abstention; bankroll/correlated-exposure guards; outcome joining with Brier/log-loss; calibration/drift; time-split holdout, counterfactual, regime and second-use learning qualification; scoped nogoods; explicit generation activation/rollback; local candidate-only idea memory; optional shadow model lineage/benchmark/resource admission; and model-optional HOT/WARM/COLD cognition.
+
+### Mechanical implementation score
+
+All 67 Sovereign Adaptive mechanisms have concrete Wolf 0.9.17 source/test anchors. Missing mechanisms: 0.
+
+Implementation evidence SHA-256:
+75cc1a3a777318627bdd220c50f7444a32d212030d5138349c7035e7e24f7864
+
+SIM rerun from that implementation evidence:
+- main score 97.5 / 100; hostile controls 73 / 73; authority violations 0; sensitivity wins 17 / 17
+- main result digest sha256:644b20f1303aa756fd7a4fb0bd21e611e94410de5c0180a9550eed930837f200
+- separate holdout score 97.5 / 100; controls 18 / 18; authority violations 0; sensitivity wins 17 / 17
+- holdout result digest sha256:522f8a23abf12ca5d9460d334329fa5aa72d242c78f5358dfe30a3abda4fc08e
+
+This is structural implementation evidence, not profitability evidence.
+
+### Regression and migration proof
+
+Post-implementation proof passed WOLF_SOVEREIGN_CORE_PASS, WOLF_SOVEREIGN_STORE_PASS, WOLF_NATIVE_DECISION_RECEIPT_PASS, WOLF_REAL_BACKEND_BINDING_PASS, WOLF_SIGNED_IPC_DESKTOP_PASS, WOLF_TRANSACTION_SETTLEMENT_LEDGER_PASS, WOLF_PORTFOLIO_CORE_PASS, WOLF_BACKEND_SCHEMA_V2_TO_V4_PASS and WOLF_BACKEND_SCHEMA_V3_TO_V4_PASS.
+
+Before real migration ATHENA saved a SQLite-safe schema-3 backup under the existing Builder artifact area at:
+D:\projects\THETECHGUY Software Builder\builder_artifacts\Wolf-Coin\v0.9.17-dev\pre-migration-schema3-application.sqlite3
+
+Builder runtime smoke migrated the real database to schema 4. Direct inspection proved active learning generation 0, all sovereign tables present, exactly one audited v3 -> v4 migration with NO_PLATFORM_EFFECT_FROM_MIGRATION, two preserved accounts, and zero transactions, decisions, capsules, outcomes, learning candidates, idea records or model candidates.
+
+### Builder / installed identity
+
+- Setup SHA-256: 743a7363d77854d388462ba547566220228cdc7fc0c827456004b118f58da348
+- Built/installed EXE SHA-256: 9f7e887c77d7ac542c15649ce89131e31f65d8c43b62342a999ccaf262761280
+- Built/installed ASAR SHA-256: a088e907d67115988b59d46def3ee246602e7956ce230327be0c118432d90f1e
+- Built/installed backend store SHA-256: be10c17190ea4dcaf8beed65d93a10fdebf4acad3dbac875ad21b08a3f2db979
+
+The installer did not modify the already-migrated database.
+
+### Installed real-account / Wolf Self acceptance
+
+| Platform | Balance | Pending | Transactions | Session | Freshness |
+|---|---:|---:|---:|---|---|
+| betPawa | ZMW 3.50 | ZMW 0.00 | 0 | ACTIVE | CURRENT_UNVERIFIED |
+| betway | ZMW 0.25 | ZMW 0.00 | 0 | ACTIVE | CURRENT_UNVERIFIED |
+
+For both accounts the final Wolf Self readback proved runtime_donor_dependencies empty, model_required false, account.observe current/highest PROVEN, obligations empty, observed-vs-expected matched, diagnoses empty and cognition HOT after evidence reconciliation.
+
+The same live run proved stale-state self-awareness: after restart but before current Open Bets evidence, Wolf retained account.observe highest PROVEN while current state fell to READABLE, exposed a FRESH_EVIDENCE obligation and selected COLD cognition. After reconciliation it returned to PROVEN / no obligation / HOT.
+
+Learning remains generation 0 with zero scored decisions, candidates, local ideas and model artifacts, which is the correct pre-trial state.
+
+No wager, deposit or withdrawal was executed during implementation or acceptance. Android source advanced, but Android build/install/real-account acceptance is not claimed.
+
+Contribution: completion + correction + verification. Update existing documentation.
