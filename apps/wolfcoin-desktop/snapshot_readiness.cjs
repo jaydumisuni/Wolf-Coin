@@ -22,6 +22,12 @@ function explicitLoggedOut(snapshot){
   !e.accountPanelAuthenticated&&!e.compactWalletAuthenticated&&!e.balanceHeaderAuthenticated
  );
 }
+function needsHydrationRetry(snapshot){
+ const e=snapshot?.authEvidence||{};
+ return snapshot?.auth==='unverified'&&!e.loginFormVisible&&!e.signInControlVisible&&
+  !e.logoutControlVisible&&!e.accountPanelAuthenticated&&!e.compactWalletAuthenticated&&
+  !e.balanceHeaderAuthenticated;
+}
 async function settleSnapshot(sample,{
  sleep=defaultSleep,now=Date.now,intervalMs=250,maxMs=4000,
  minLoggedOutMs=1500,stableLoggedOutSamples=3,stableAuthenticatedSamples=2
@@ -40,4 +46,4 @@ async function settleSnapshot(sample,{
   await sleep(intervalMs);
  }
 }
-module.exports={settleSnapshot,evidenceKey,strongAuthenticated,explicitLoggedOut};
+module.exports={settleSnapshot,evidenceKey,strongAuthenticated,explicitLoggedOut,needsHydrationRetry};

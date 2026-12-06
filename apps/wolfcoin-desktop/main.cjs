@@ -8,7 +8,7 @@ const fs=require('node:fs');
 const {WolfNativeBackend,backendModuleDirectory}=require('./backend_host.cjs');
 const {WolfAppIntegration}=require('./backend_integration.cjs');
 const {WolfVault,originOf,FILL_JS}=require('./wolf_vault.cjs');
-const {settleSnapshot}=require('./snapshot_readiness.cjs');
+const {settleSnapshot,needsHydrationRetry}=require('./snapshot_readiness.cjs');
 let appBackend=null,appAdapter=null,backendInitError=null,vaultStore=null;
 function vault(){return vaultStore||(vaultStore=new WolfVault({safeStorage,userData:app.getPath('userData'),allowLoopback:process.env.WOLF_TEST_MODE==='1'}));}
 async function startAppBackend(){
@@ -115,7 +115,11 @@ async function snapshot(id){const wc=requireActive(id);const url=safeUrl(wc.getU
  return {...d,source,accountId:id,url,contract:CONTRACT};}
 async function backgroundSnapshot(id){
  const wc=getView(id).webContents;
- const d=await settleSnapshot(()=>wc.executeJavaScript(SNAPSHOT_SCRIPT,true));
+ let d=await settleSnapshot(()=>wc.executeJavaScript(SNAPSHOT_SCRIPT,true));
+ // Some SPAs expose neither login nor authenticated controls during their
+ // first hydration pass. Retry exactly once only for that ambiguous state.
+ if(needsHydrationRetry(d))
+  d=await settleSnapshot(()=>wc.executeJavaScript(SNAPSHOT_SCRIPT,true));
  const url=safeUrl(wc.getURL());
  return {...d,accountId:id,url,contract:CONTRACT,source:{type:CONTRACT,accountId:id,url,observedAt:d.observedAt,verification:'candidate_only',evidenceOrigin:'visible_dom'}};
 }

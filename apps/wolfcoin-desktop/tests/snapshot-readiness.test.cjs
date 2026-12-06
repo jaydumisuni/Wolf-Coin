@@ -1,10 +1,15 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {settleSnapshot}=require('../snapshot_readiness.cjs');
+const {settleSnapshot,needsHydrationRetry}=require('../snapshot_readiness.cjs');
 const fs=require('node:fs');
 const path=require('node:path');
 const mainSource=fs.readFileSync(path.join(__dirname,'..','main.cjs'),'utf8');
 assert.match(mainSource,/new WebContentsView\(\{webPreferences:\{[^}]*backgroundThrottling:false/,'account monitoring WebContentsView must not be throttled while hidden');
+
+assert.equal(needsHydrationRetry({auth:'unverified',authEvidence:{}}),true);
+assert.equal(needsHydrationRetry({auth:'unverified',authEvidence:{signInControlVisible:true}}),false);
+assert.equal(needsHydrationRetry({auth:'login_required',authEvidence:{loginFormVisible:true}}),false);
+assert.equal(needsHydrationRetry({auth:'probable_authenticated',authEvidence:{compactWalletAuthenticated:true}}),false);
 
 (async()=>{
  let clock=0;
