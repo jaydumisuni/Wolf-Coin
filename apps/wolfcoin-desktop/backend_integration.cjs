@@ -133,18 +133,24 @@ class WolfAppIntegration{
     this.request('accounts.list',{}),this.request('financial.overview',{}),
     this.request('activity.list',{limit:100}),this.request('learning.snapshot',{})
   ]);
-  const history=[],self=[];
+  const history=[],self=[],decisions=[],capsules=[],shadowOutcomes=[];
   for(const a of accounts.accounts){
    const d={domain:a.domain,account_id:a.account_id};
-   const [transactions,observations,selfState]=await Promise.all([
+   const [transactions,observations,selfState,decisionState,capsuleState,shadowState]=await Promise.all([
     this.request('financial.history',{...d,kind:'TRANSACTIONS',limit:150}),
     this.request('financial.history',{...d,kind:'OBSERVATIONS',limit:150}),
-    this.request('self.snapshot',d)
+    this.request('self.snapshot',d),
+    this.request('decisions.list',d),
+    this.request('decision.capsules',d),
+    this.request('shadow.outcomes',d)
    ]);
    history.push({domain:a.domain,account_id:a.account_id,transactions:transactions.entries,observations:observations.entries});
    self.push(selfState);
+   decisions.push({domain:a.domain,account_id:a.account_id,decisions:decisionState.decisions});
+   capsules.push({domain:a.domain,account_id:a.account_id,capsules:capsuleState.capsules});
+   shadowOutcomes.push({domain:a.domain,account_id:a.account_id,outcomes:shadowState.outcomes});
   }
-  return {schema:'wolf.host.snapshot.v2',accounts:accounts.accounts,finance,activity:activity.events,history,self,learning};
+  return {schema:'wolf.host.snapshot.v3',accounts:accounts.accounts,finance,activity:activity.events,history,self,learning,decisions,capsules,shadowOutcomes};
  }
  async proposal(p){
   const available=await this.request('accounts.list',{});

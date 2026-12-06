@@ -23,8 +23,10 @@ function updateAccount(x){
  a.pnl=values.realized_pnl!==undefined?Number(values.realized_pnl):txPnl;
  a.pnlSource=values.realized_pnl!==undefined?'provider financial field':txPnl!==null?'explicit settled transaction net results':null;
  a.known=a.balance!==null&&Number.isFinite(a.balance);
- a.status=state.monitorPausedIds?.[a.id]?'paused':x.session_state==='PAUSED'?'unverified':x.session_state==='LOGGED_OUT'?((Number(x.observation_count)>0||a.status==='loggedout'||Date.parse(x.session_changed_at)>Date.parse(x.registered_at))?'loggedout':'unverified'):x.session_state==='ACTIVE'&&x.freshness==='CURRENT_UNVERIFIED'?'connected':'unverified';
- a.sync=x.session_state==='PAUSED'&&!state.monitorPausedIds?.[a.id]?'Revalidation required':x.freshness;
+ a.status=state.monitorPausedIds?.[a.id]?'paused':x.session_state==='PAUSED'?'unverified':x.session_state==='LOGGED_OUT'?((Number(x.observation_count)>0||a.status==='loggedout'||Date.parse(x.session_changed_at)>Date.parse(x.registered_at))?'loggedout':'unverified'):x.session_state==='ACTIVE'?'connected':'unverified';
+ a.sync=x.session_state==='PAUSED'&&!state.monitorPausedIds?.[a.id]?'Revalidation required':
+   x.freshness==='CURRENT_UNVERIFIED'?'Current provider readback':
+   x.freshness==='STALE_LAST_KNOWN'?'Latest provider readback · stale':(x.freshness||'');
  a.lastObserved=x.latest_financial?.observed_at||null;
 }
 async function refresh(){
@@ -38,11 +40,30 @@ async function refresh(){
  })();
  try{return await busy}finally{busy=null}
 }
+function financialTotals(){
+ const accounts=cached?.accounts||[],totals={};
+ for(const a of accounts){
+  const fields=a.latest_financial?.fields||{};
+  if(fields.cash_balance===undefined&&fields.pending_bets===undefined&&fields.realized_pnl===undefined)continue;
+  const bucket=totals[a.currency]||(totals[a.currency]={cash_balance:0,pending_bets:0,realized_pnl:0,_balanceSeen:false,_pendingSeen:false,_pnlSeen:false});
+  if(fields.cash_balance!==undefined){bucket.cash_balance+=Number(fields.cash_balance)||0;bucket._balanceSeen=true;}
+  if(fields.pending_bets!==undefined){bucket.pending_bets+=Number(fields.pending_bets)||0;bucket._pendingSeen=true;}
+  const txPnl=a.transaction_summary?.realized_pnl_complete&&a.transaction_summary?.realized_pnl!=null?Number(a.transaction_summary.realized_pnl):null;
+  if(fields.realized_pnl!==undefined){bucket.realized_pnl+=Number(fields.realized_pnl)||0;bucket._pnlSeen=true;}
+  else if(txPnl!==null){bucket.realized_pnl+=txPnl;bucket._pnlSeen=true;}
+ }
+ for(const x of Object.values(totals)){
+  if(!x._balanceSeen)x.cash_balance=null;if(!x._pendingSeen)x.pending_bets=null;if(!x._pnlSeen)x.realized_pnl=null;
+  delete x._balanceSeen;delete x._pendingSeen;delete x._pnlSeen;
+ }
+ const allCurrent=accounts.length>0&&accounts.every(a=>a.session_state==='ACTIVE'&&a.freshness==='CURRENT_UNVERIFIED');
+ return {totals,source:allCurrent?'Current provider readback':'Latest provider readback'};
+}
 function currencySummary(){
- const totals=cached?.finance?.currency_totals||{};
- const rows=Object.entries(totals);
- if(!rows.length)return '<div class="notice">No current backend financial observations.</div>';
- return rows.map(([c,x])=>'<div class="mini-stat"><b>'+html(c)+'</b> <span>Cash '+html(fmt(x.cash_balance,c))+' · Pending '+html(fmt(x.pending_bets,c))+
+ const view=financialTotals(),rows=Object.entries(view.totals);
+ if(!rows.length)return '<div class="notice">No provider financial observations recorded yet.</div>';
+ return '<div class="notice">'+html(view.source)+' · values remain provider-reported until independently corroborated.</div>'+
+  rows.map(([c,x])=>'<div class="mini-stat"><b>'+html(c)+'</b> <span>Cash '+html(fmt(x.cash_balance,c))+' · Pending '+html(fmt(x.pending_bets,c))+
   ' · P/L '+html(fmt(x.realized_pnl,c))+'</span></div>').join('');
 }
 function transactions(){
@@ -142,10 +163,10 @@ function evidenceChart(){
  return plots.join('');
 }
 function nativeMetrics(){
- const rows=Object.entries(cached?.finance?.currency_totals||{});
+ const view=financialTotals(),rows=Object.entries(view.totals);
  const only=rows.length===1?rows[0]:null;
  const labelValue=field=>only?fmt(only[1][field],only[0]):rows.length?'By currency':'—';
- const detail=rows.length===1?only[0]:rows.length?'See currency breakdown':'Awaiting observations';
+ const detail=rows.length===1?only[0]+' · '+view.source:rows.length?'See currency breakdown · '+view.source:'Awaiting observations';
  const a=cached?.accounts||[];
  const active=a.filter(x=>x.session_state==='ACTIVE').length;
  return '<div class="metrics">'+
@@ -168,6 +189,43 @@ function nativeSessionRows(){
     '<div><div class="session-name">'+html(a.display_name)+'</div><div class="session-sub">'+
     html(a.platform_id||a.domain)+' · '+html(a.freshness||'')+'</div></div>'+
     '<span class="'+statusClass+'">'+html(statusText)+'</span></div>';
+ }).join('');
+}
+function shadowTrials(){
+ const accounts=new Map((cached?.accounts||[]).map(a=>[a.account_id,a]));
+ const caps=new Map((cached?.capsules||[]).flatMap(g=>(g.capsules||[]).map(c=>[c.decision_id,c])));
+ const outcomes=new Map((cached?.shadowOutcomes||[]).flatMap(g=>(g.outcomes||[]).map(o=>[o.decision_id,o])));
+ const rows=(cached?.decisions||[]).flatMap(g=>(g.decisions||[]).filter(d=>d.execution_mode==='SHADOW').map(d=>({...d,account_id:g.account_id})));
+ if(!rows.length)return '<div class="notice">No shadow decisions recorded yet.</div>';
+ return rows.slice().sort((a,b)=>String(b.recorded_at).localeCompare(String(a.recorded_at))).slice(0,8).map(d=>{
+  const cap=caps.get(d.decision_id)?.capsule||{},out=outcomes.get(d.decision_id),acct=accounts.get(d.account_id);
+  const state=out?'Scored · '+out.outcome:d.status==='SHADOW_OPEN'?'Open · awaiting result':d.status;
+  const score=out?.score?.brier!=null?' · Brier '+Number(out.score.brier).toFixed(4):'';
+  const viable=cap.recommendation==='ACT'&&Number(cap.expected_value)>0&&!(cap.unknowns||[]).length;
+  const ev=cap.expected_value!=null?(Number(cap.expected_value)*100).toFixed(2)+'%':'—';
+  const edge=cap.market_probability!=null&&cap.estimated_probability!=null?
+    ((Number(cap.estimated_probability)-Number(cap.market_probability))*100).toFixed(2)+' pp':'—';
+  return '<div class="mini-stat shadow-trial-row"><span><b>'+html(cap.market_id||d.instrument)+'</b><br><small>'+
+   html('Selection: '+(cap.selection_id||d.action_kind)+' · Execution: '+(acct?.display_name||d.account_id)+
+   ' · shadow stake '+fmt(d.proposed_amount,acct?.currency||'ZMW'))+
+   '<br>'+html('Odds '+(cap.odds_decimal||'—')+' · Wolf p '+(cap.estimated_probability!=null?(Number(cap.estimated_probability)*100).toFixed(1)+'%':'—')+
+   ' · EV '+ev+' · Edge '+edge)+'</small></span><strong>'+
+   html((viable?'Viable':'Not viable')+' · '+state+score)+'</strong></div>';
+ }).join('');
+}
+function executionReadiness(){
+ const accounts=cached?.accounts||[];
+ if(!accounts.length)return '<div class="notice">No execution accounts registered.</div>';
+ return accounts.map(a=>{
+  const fields=a.latest_financial?.fields||{};
+  const current=a.session_state==='ACTIVE'&&a.freshness==='CURRENT_UNVERIFIED';
+  const balance=fields.cash_balance!==undefined?fmt(fields.cash_balance,a.currency):'—';
+  const pending=fields.pending_bets!==undefined?fmt(fields.pending_bets,a.currency):'—';
+  const txPnl=a.transaction_summary?.realized_pnl_complete&&a.transaction_summary?.realized_pnl!=null?a.transaction_summary.realized_pnl:null;
+  const pnl=fields.realized_pnl!==undefined?fmt(fields.realized_pnl,a.currency):txPnl!=null?fmt(txPnl,a.currency):'—';
+  return '<div class="mini-stat"><span><b>'+html(a.display_name)+'</b><br><small>'+
+   html('Balance '+balance+' · Pending '+pending+' · P/L '+pnl)+'</small></span><strong>'+
+   html(current?'Ready':'Readback required')+'</strong></div>';
  }).join('');
 }
 function nativeQuickActions(){
@@ -214,6 +272,9 @@ overview=function(){
       '<button class="linklike" data-action="go" data-tab="activity">View All →</button>')+
     panel('Backend Financial Snapshot','wallet',
       '<div class="panel-body">'+currencySummary()+nativeHealth()+'</div>')+
+    panel('Shadow Trials · Viability & Execution','eye','<div class="panel-body">'+
+      shadowTrials()+'<div class="notice">Both registered accounts are monitored from the start. One event is scored once for learning; execution venue is chosen independently from the account with the usable quote/state.</div>'+
+      executionReadiness()+'</div>')+
   '</div>'+note()+'</div>';
 };
 RENDER.overview=overview;

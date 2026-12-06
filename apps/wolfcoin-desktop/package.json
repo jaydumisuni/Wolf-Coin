@@ -1,6 +1,6 @@
 {
   "name": "wolfcoin-desktop-host",
-  "version": "0.9.18-dev",
+  "version": "0.9.19-dev",
   "private": true,
   "description": "Wolf-Coin UI host: Windows/Linux Chromium, persistent per-account browser profiles",
   "main": "main.cjs",
