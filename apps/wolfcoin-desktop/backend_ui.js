@@ -20,8 +20,10 @@ function updateAccount(x){
  a.pending=values.pending_bets!==undefined?Number(values.pending_bets):null;
  const txPnl=x.transaction_summary?.realized_pnl_complete&&x.transaction_summary?.realized_pnl!=null
    ?Number(x.transaction_summary.realized_pnl):null;
- a.pnl=values.realized_pnl!==undefined?Number(values.realized_pnl):txPnl;
- a.pnlSource=values.realized_pnl!==undefined?'provider financial field':txPnl!==null?'explicit settled transaction net results':null;
+ const trackedTransactions=(cached?.history||[]).find(h=>h.account_id===x.account_id)?.transactions||[];
+ a.pnl=values.realized_pnl!==undefined?Number(values.realized_pnl):txPnl!==null?txPnl:trackedTransactions.length===0?0:null;
+ a.pnlSource=values.realized_pnl!==undefined?'provider financial field':txPnl!==null?'explicit settled transaction net results':
+   trackedTransactions.length===0?'tracked baseline · no recorded live transactions':null;
  a.known=a.balance!==null&&Number.isFinite(a.balance);
  a.status=state.monitorPausedIds?.[a.id]?'paused':x.session_state==='PAUSED'?'unverified':x.session_state==='LOGGED_OUT'?((Number(x.observation_count)>0||a.status==='loggedout'||Date.parse(x.session_changed_at)>Date.parse(x.registered_at))?'loggedout':'unverified'):x.session_state==='ACTIVE'?'connected':'unverified';
  a.sync=x.session_state==='PAUSED'&&!state.monitorPausedIds?.[a.id]?'Revalidation required':
@@ -49,8 +51,10 @@ function financialTotals(){
   if(fields.cash_balance!==undefined){bucket.cash_balance+=Number(fields.cash_balance)||0;bucket._balanceSeen=true;}
   if(fields.pending_bets!==undefined){bucket.pending_bets+=Number(fields.pending_bets)||0;bucket._pendingSeen=true;}
   const txPnl=a.transaction_summary?.realized_pnl_complete&&a.transaction_summary?.realized_pnl!=null?Number(a.transaction_summary.realized_pnl):null;
+  const tracked=(cached?.history||[]).find(h=>h.account_id===a.account_id)?.transactions||[];
   if(fields.realized_pnl!==undefined){bucket.realized_pnl+=Number(fields.realized_pnl)||0;bucket._pnlSeen=true;}
   else if(txPnl!==null){bucket.realized_pnl+=txPnl;bucket._pnlSeen=true;}
+  else if(tracked.length===0){bucket.realized_pnl+=0;bucket._pnlSeen=true;}
  }
  for(const x of Object.values(totals)){
   if(!x._balanceSeen)x.cash_balance=null;if(!x._pendingSeen)x.pending_bets=null;if(!x._pnlSeen)x.realized_pnl=null;
@@ -171,7 +175,7 @@ function nativeMetrics(){
  const active=a.filter(x=>x.session_state==='ACTIVE').length;
  return '<div class="metrics">'+
   metric('Total Balance',labelValue('cash_balance'),'balance',detail)+
-  metric('Total Profit/Loss',labelValue('realized_pnl'),'profit',detail)+
+  metric('Tracked Profit/Loss',labelValue('realized_pnl'),'profit',detail)+
   metric('Total Pending',labelValue('pending_bets'),'pending',detail)+
   metric('Connected Accounts',String(active)+' / '+a.length,'accounts',
     (a.length-active)+' not active')+'</div>';
@@ -222,7 +226,8 @@ function executionReadiness(){
   const balance=fields.cash_balance!==undefined?fmt(fields.cash_balance,a.currency):'—';
   const pending=fields.pending_bets!==undefined?fmt(fields.pending_bets,a.currency):'—';
   const txPnl=a.transaction_summary?.realized_pnl_complete&&a.transaction_summary?.realized_pnl!=null?a.transaction_summary.realized_pnl:null;
-  const pnl=fields.realized_pnl!==undefined?fmt(fields.realized_pnl,a.currency):txPnl!=null?fmt(txPnl,a.currency):'—';
+  const tracked=(cached?.history||[]).find(h=>h.account_id===a.account_id)?.transactions||[];
+  const pnl=fields.realized_pnl!==undefined?fmt(fields.realized_pnl,a.currency):txPnl!=null?fmt(txPnl,a.currency):tracked.length===0?fmt(0,a.currency):'—';
   return '<div class="mini-stat"><span><b>'+html(a.display_name)+'</b><br><small>'+
    html('Balance '+balance+' · Pending '+pending+' · P/L '+pnl)+'</small></span><strong>'+
    html(current?'Ready':'Readback required')+'</strong></div>';
