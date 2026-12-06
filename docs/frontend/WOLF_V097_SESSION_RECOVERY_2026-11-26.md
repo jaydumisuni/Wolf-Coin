@@ -806,3 +806,26 @@ Learning remains generation 0 with zero scored decisions, candidates, local idea
 No wager, deposit or withdrawal was executed during implementation or acceptance. Android source advanced, but Android build/install/real-account acceptance is not claimed.
 
 Contribution: completion + correction + verification. Update existing documentation.
+
+
+## 2026-12-06 — shadow parity and installed 0.9.18 acceptance
+
+Wolf 0.9.18-dev adds a shadow decision path that reuses the same frozen Decision Capsule, account evidence, bankroll/risk checks and decision ledger as live placement, but never performs a browser/native platform submission.
+
+Focused proofs passed: WOLF_SHADOW_DECISION_PARITY_PASS, WOLF_SHADOW_INTEGRATION_PASS, WOLF_BACKEND_SCHEMA_V4_TO_V5_PASS, WOLF_SOVEREIGN_CORE_PASS, WOLF_SOVEREIGN_STORE_PASS, WOLF_REAL_BACKEND_BINDING_PASS, and WOLF_TRANSACTION_SETTLEMENT_LEDGER_PASS.
+
+Tracked source freeze: 86abdfc feat(wolf): add shadow decision parity.
+
+Owner-held v5 backend SHA-256: cdaa93dbc16bbf10d98cfcfa996392b151c2d3f59e7fbe059fd75b925438395c.
+
+Backend schema moved additively from v4 to v5: app_decisions.execution_mode was added with default LIVE and app_shadow_outcomes was added. The migration audit states NO_PLATFORM_EFFECT_FROM_MIGRATION.
+
+ATHENA THETECHGUY Builder completed successfully with runtime smoke passed. Setup SHA-256: 1dd24017052ee164e26164f481b0207661c004fa0863c62924b2d392b95572c4. Built/installed EXE SHA-256: 75f3f3740c19b49c22ae64f5a7d50f537185f4e9cf22bf0b458cc78ca185e141. Built/installed ASAR SHA-256: b312a539a6b2bb1d232c93da8c3d2e23747f25311bbcbc5a1104887149721df7. Installed backend store SHA-256 matches the owner-held v5 backend.
+
+A SQLite-safe schema-4 pre-migration backup exists at D:\\projects\\THETECHGUY Software Builder\\builder_artifacts\\Wolf-Coin\\v0.9.18-dev\\pre-schema5-baseline.sqlite3. Builder smoke migrated the real database to schema 5 without changing balances, transactions or decisions. The installer then left the database byte-for-byte unchanged.
+
+Final installed real-account baseline after read-only revalidation: betPawa ZMW 13.50 / pending ZMW 0.00 and betway ZMW 10.25 / pending ZMW 0.00. Both sessions are ACTIVE and CURRENT_UNVERIFIED. Transactions = 0, decisions = 0, shadow outcomes = 0, learning generation = 0. Total bankroll baseline = ZMW 23.75. No live wager and no shadow decision were created during acceptance.
+
+0.9.18 is ready for the first real-time SHADOW trial. A shadow trial may freeze a real Decision Capsule and later score the real event outcome, but it cannot submit a wager or change provider funds.
+
+Contribution: completion + correction + verification; update existing documentation.
