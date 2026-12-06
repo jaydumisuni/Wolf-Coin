@@ -1,6 +1,10 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {settleSnapshot}=require('../snapshot_readiness.cjs');
+const fs=require('node:fs');
+const path=require('node:path');
+const mainSource=fs.readFileSync(path.join(__dirname,'..','main.cjs'),'utf8');
+assert.match(mainSource,/new WebContentsView\(\{webPreferences:\{[^}]*backgroundThrottling:false/,'account monitoring WebContentsView must not be throttled while hidden');
 
 (async()=>{
  let clock=0;

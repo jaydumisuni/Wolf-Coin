@@ -80,7 +80,7 @@ function browserView(id){
   downloadHistory.unshift(itemMeta);if(downloadHistory.length>80)downloadHistory.length=80;
   item.on('done',(_event,state)=>{itemMeta.status=state==='completed'?'Completed':String(state||'Interrupted')});
  });
- const v=new WebContentsView({webPreferences:{session:ses,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,allowRunningInsecureContent:false}});
+ const v=new WebContentsView({webPreferences:{session:ses,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,allowRunningInsecureContent:false,backgroundThrottling:false}});
  // Popup/OAuth flows stay inside a Wolf-owned Chromium window with the same isolated profile.
  v.webContents.setWindowOpenHandler(({url})=>{
   try{safeUrl(url);}catch{return {action:'deny'};}
