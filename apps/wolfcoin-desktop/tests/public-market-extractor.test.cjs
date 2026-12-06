@@ -110,6 +110,21 @@ assert.equal(balanceHeader.auth,'probable_authenticated');
 assert.equal(balanceHeader.authEvidence.balanceHeaderAuthenticated,true);
 assert.equal(balanceHeader.candidates.balance.value,0.25);
 assert.equal(balanceHeader.candidates.balance.currency,'ZMW');
+const emptyOpenBets=inspect({
+ url:'https://sports.example.invalid/?account=my-bets',title:'My Bets',
+ body:'Balance\nK 0.25\nDeposit\nMy Bets\nOpen Bets\nSettled Bets\nSports\nThere are no available bets for this account\nBet Now',
+ buttons:[element({text:'Deposit',label:'Deposit'})]
+});
+assert.equal(emptyOpenBets.auth,'probable_authenticated');
+assert.equal(emptyOpenBets.candidates.pending.value,0);
+assert.equal(emptyOpenBets.candidates.pending.currency,'ZMW');
+const emptySettledBets=inspect({
+ url:'https://sports.example.invalid/?account=my-bets&state=Settled',title:'My Bets',
+ body:'Balance\nK 0.25\nDeposit\nMy Bets\nOpen Bets\nSettled Bets\nSports\nThere are no available bets for this account\nBet Now',
+ buttons:[element({text:'Deposit',label:'Deposit'})]
+});
+assert.equal(emptySettledBets.auth,'probable_authenticated');
+assert.equal(emptySettledBets.candidates.pending,null,'empty settled history must not be treated as zero open exposure');
 const ambiguous=inspect({url:'https://wallet.example.invalid/account',title:'Account',
  body:'My Account\nK3.50\nK7.00\nDeposit\nWithdraw\nStatement'});
 assert.equal(ambiguous.candidates.balance,null);

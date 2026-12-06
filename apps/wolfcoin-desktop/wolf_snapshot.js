@@ -91,11 +91,15 @@
   }
   if(found.length===1)return found[0];
   if(found.length===0&&type==='balance')return accountPanelBalance()||compactWalletBalance();
-  if(found.length===0&&type==='pending'&&auth==='probable_authenticated'&&
-     /\b(?:there are (?:currently )?)?no open bet(?:slips|s)\b/i.test(all)){
-   const balance=candidate('balance');
-   if(balance)return {value:0,currency:balance.currency,source:'authenticated no-open-bets state',
-     label:'pending',verification:'candidate_only',confidence:'explicit_zero_state'};
+  if(found.length===0&&type==='pending'&&auth==='probable_authenticated'){
+   const explicitNoOpen=/\b(?:there are (?:currently )?)?no open bet(?:slips|s)\b/i.test(all);
+   const emptyBetsPanel=/\bopen bets\b/i.test(all)&&/\bthere are no available bets for this account\b/i.test(all);
+   const settledHistoryView=/[?&](?:state|tab|view)=(?:settled|history)\b/i.test(String(location.href||''));
+   if(explicitNoOpen||(emptyBetsPanel&&!settledHistoryView)){
+    const balance=candidate('balance');
+    if(balance)return {value:0,currency:balance.currency,source:'authenticated no-open-bets state',
+      label:'pending',verification:'candidate_only',confidence:'explicit_zero_state'};
+   }
   }
   return null;
  }
