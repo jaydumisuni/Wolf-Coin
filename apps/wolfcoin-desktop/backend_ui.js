@@ -191,7 +191,8 @@ function nativeSessionRows(){
   return '<div class="session-row backend-session-row">'+
     '<span class="backend-session-dot '+(active?'is-active':'')+'"></span>'+
     '<div><div class="session-name">'+html(a.display_name)+'</div><div class="session-sub">'+
-    html(a.platform_id||a.domain)+' · '+html(a.freshness||'')+'</div></div>'+
+    html(a.platform_id||a.domain)+' · '+html(a.freshness==='CURRENT_UNVERIFIED'?'Current provider readback':
+      a.freshness==='STALE_LAST_KNOWN'?'Latest provider readback · stale':(a.freshness||''))+'</div></div>'+
     '<span class="'+statusClass+'">'+html(statusText)+'</span></div>';
  }).join('');
 }
