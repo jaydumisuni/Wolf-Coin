@@ -456,3 +456,148 @@ operation, live settlement ingestion, autonomous financial execution,
 profitability, predictive superiority or COG/iAM admission.
 
 Contribution: correction + verification; update existing documentation.
+
+
+## 2026-12-06 — settlement-ledger gap closure and installed 0.9.16 acceptance
+
+The real-account baseline from the prior 0.9.15 acceptance was preserved. No
+wager, deposit, withdrawal, trade or other financial action was executed by
+this engineering work.
+
+### Gap closed
+
+Wolf previously had an idempotent transaction table, but its browser observer
+did not produce provider transaction candidates and the backend stored only
+transaction ID, kind, amount, status and occurrence time. That was
+insufficient to attribute a later win/loss or payout without inference.
+
+0.9.16 adds read-only provider settlement capture:
+
+- a transaction candidate is emitted only when visible authenticated DOM
+  exposes a stable provider reference, an explicit stake amount and an
+  explicit state such as Open/Pending/Settled/Won/Lost/Cancelled;
+- the same provider reference is used across pending -> settled transitions;
+- optional evidence fields preserve provider reference, market, selection,
+  odds, payout/return, explicit net result and outcome;
+- missing stable provider reference means no transaction is invented;
+- realized P/L is derived only when every settled bet in the stored set has an
+  explicit provider-reported net result;
+- payout totals are exposed only when every settled bet has an explicit payout;
+- later balance-only observations do not erase transaction-derived settlement
+  state.
+
+The backend schema moved from v2 to v3 by adding the additive details_json
+column to app_transactions. The migration is audited as schema.migrate with
+NO_PLATFORM_EFFECT_FROM_MIGRATION.
+
+Owner-held backend store SHA-256 for the qualified build:
+
+de02dd4b508e15ad328e5cc97b339cbb09a1f89cf336512c3d77af4770d88867
+
+### Regression proof
+
+The following focused proofs passed before build:
+
+- WOLF_TRANSACTION_DOM_EVIDENCE_PASS
+- WOLF_TRANSACTION_SETTLEMENT_LEDGER_PASS
+- WOLF_BACKEND_SCHEMA_V2_TO_V3_PASS
+- WOLF_REAL_BACKEND_BINDING_PASS
+- WOLF_PUBLIC_MARKET_DOM_EVIDENCE_REGRESSION_PASS
+- WOLF_COMPACT_WALLET_AND_ANDROID_PARITY_PASS
+- WOLF_LATE_VISIBLE_ACCOUNT_PANEL_PASS
+- WOLF_SNAPSHOT_READINESS_POLICY_PASS
+- WOLF_SESSION_REVALIDATION_POLICY_PASS
+
+The synthetic settlement regression proves:
+open bet -> pending transaction -> same provider reference settles -> explicit
+payout/net result/outcome persist -> realized P/L remains available after a
+later balance-only refresh. No real financial action occurs in that test.
+
+### Source freeze
+
+Tracked settlement-ledger source is frozen locally at:
+
+dc8b1254696c466fe5c7d6fe90a9ca4ef748e26a
+fix(wolf): capture provider settlement ledger
+
+The commit includes the shared desktop/Android observer, desktop backend
+integration, backend UI presentation, version identities and the migration /
+settlement regressions. The owner-held backend source remains intentionally
+outside Git and is staged separately by hash.
+
+KRATOS HTTPS GitHub authentication was unavailable at the time of acceptance,
+so this source commit was not pushed during this run. This is a transport
+issue only; the local commit and installed Builder artifact are qualified
+below.
+
+### Builder / installed identity
+
+ATHENA's existing THETECHGUY Builder built Wolf-Coin 0.9.16-dev and passed
+runtime smoke. The installed payload matches Builder output exactly:
+
+- Setup SHA-256:
+  74a464fa6cca73589d253598ca2ce73deb8e27bf42ef46797d759c54da3ab2e1
+- Built/installed EXE SHA-256:
+  cd7c73d4afc1a60367e736f4f4b41b6407adfe0faca28729a4b90f749182d48d
+- Built/installed ASAR SHA-256:
+  4d365d7cd7f5a154058d46762730bc075b0c26cda09bdaff6a99e153d29f51bd
+- Built/installed backend store SHA-256:
+  de02dd4b508e15ad328e5cc97b339cbb09a1f89cf336512c3d77af4770d88867
+
+The installer did not alter the application database.
+
+A SQLite-safe pre-install schema-v3 backup was saved under the existing
+Builder artifact area:
+
+D:\projects\THETECHGUY Software Builder\builder_artifacts\Wolf-Coin\v0.9.16-dev\pre-install-schema3-application.sqlite3
+
+### Real ATHENA migration acceptance
+
+Builder runtime smoke exercised the existing real database migration before
+installation. Direct database inspection proved:
+
+- schema = 3;
+- app_transactions.details_json exists;
+- exactly one v2 -> v3 schema.migrate audit event exists;
+- that event states NO_PLATFORM_EFFECT_FROM_MIGRATION;
+- account count remained 2;
+- transaction count remained 0;
+- betPawa remained ZMW 3.50 / pending ZMW 0.00;
+- betway remained ZMW 0.25 / pending ZMW 0.00.
+
+### Installed real-account acceptance
+
+Installed 0.9.16-dev revalidated both saved provider sessions. The final
+read-only Open Bets acceptance returned:
+
+| Platform | Balance | Pending | Stored transactions | Session | Freshness |
+|---|---:|---:|---:|---|---|
+| betPawa | ZMW 3.50 | ZMW 0.00 | 0 | ACTIVE | CURRENT_UNVERIFIED |
+| betway | ZMW 0.25 | ZMW 0.00 | 0 | ACTIVE | CURRENT_UNVERIFIED |
+
+betPawa explicitly showed: There are currently no open betslips.
+betway explicitly showed: There are no available bets for this account.
+
+After synchronizing those pages, the 0.9.16 transaction summaries for both
+accounts were:
+
+- pending bet count: 0
+- pending stake: ZMW 0
+- settled bet count: 0
+- settled stake: ZMW 0
+- payout total: not recorded
+- realized P/L: not recorded
+- derivation: EXPLICIT_PROVIDER_TRANSACTION_DETAILS_ONLY
+
+This proves the new observer does not manufacture transaction history from
+empty provider pages.
+
+### Boundary
+
+The desktop system is now ready to observe and account for a later
+user-initiated real-money test. This acceptance does not choose a wager,
+place a wager, authorize autonomous gambling, prove profitability or qualify
+Android real-account operation.
+
+Contribution: completion + correction + verification; update existing
+documentation.
