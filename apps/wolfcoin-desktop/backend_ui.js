@@ -278,8 +278,7 @@ syncNativeAccount=async function(id,opts={}){
  const a=getAccount(id);
  if(!a||a.type==='Other')return;
  try{
-  if(a.status==='connected')await back.observeAccount(a);
-  else if(a.status==='loggedout')await back.recordSession(a,'LOGGED_OUT');
+  await back.observeAccount(a);
   await refresh();
  }catch(e){if(!opts.quiet)toast('Backend sync: '+String(e),'warn')}
 };

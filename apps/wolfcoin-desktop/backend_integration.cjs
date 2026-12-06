@@ -54,7 +54,10 @@ class WolfAppIntegration{
   if(Number.isFinite(prior)&&Date.parse(observedAt)<prior){
    return {registered:registered.account_id,skippedStale:true,account:await this.request('account.read',d),overview:await this.request('financial.overview',{})};
   }
-  const state=snapshot.auth==='probable_authenticated'?'ACTIVE':snapshot.auth==='login_required'?'LOGGED_OUT':'PAUSED';
+  const explicitLogin=!!(snapshot.authEvidence?.signInControlVisible&&!snapshot.authEvidence?.logoutControlVisible&&
+    !snapshot.authEvidence?.accountHeaderVisible&&!snapshot.authEvidence?.accountPanelAuthenticated);
+  const state=snapshot.auth==='probable_authenticated'?'ACTIVE':
+    snapshot.auth==='login_required'||snapshot.auth==='unverified'&&explicitLogin?'LOGGED_OUT':'PAUSED';
   const ref='browser_'+crypto.createHash('sha256').update(d.account_id).digest('hex').slice(0,22);
   const ses={...d,state,observed_at:observedAt,device_id:'wolf_desktop'};
   if(state==='ACTIVE')ses.session_ref=ref;

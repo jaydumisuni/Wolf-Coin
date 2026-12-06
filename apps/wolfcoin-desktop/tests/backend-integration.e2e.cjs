@@ -39,7 +39,12 @@ const backend=new WolfNativeBackend({stateDir,moduleDir:path.join(__dirname,'..'
   decision:decision.status,receipt:receipt.status,
   source:'synthetic_backend_only',actualFinancialAction:false
  }));
- await app.session(acct,'LOGGED_OUT');
+ const logoutStamp=new Date(Date.parse(stamp)+1000).toISOString();
+ const signinOnly={accountId:acct.id,url:'http://127.0.0.1:44567/login',observedAt:logoutStamp,auth:'unverified',
+   authEvidence:{loginFormVisible:false,logoutControlVisible:false,signInControlVisible:true,accountHeaderVisible:false,accountPanelAuthenticated:false},
+   candidates:{balance:null,pending:null,pnl:null},identity:null,opportunities:[]};
+ const logoutObserved=await app.observe(acct,signinOnly);
+ assert.equal(logoutObserved.account.session_state,'LOGGED_OUT','registered account with visible sign-in must be logged out, not merely paused');
  const after=await app.snapshot();
  assert.equal(after.accounts[0].session_state,'LOGGED_OUT');
  assert.equal(after.accounts[0].freshness,'STALE_LAST_KNOWN');

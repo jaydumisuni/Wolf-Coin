@@ -6,6 +6,18 @@
  const signout=[...document.querySelectorAll('a,button')].some(e=>e.getClientRects().length>0&&/^(?:log\s*out|sign\s*out)$/i.test((e.innerText||e.getAttribute('aria-label')||'').trim()));
  // A public "Create a portfolio" link is NOT evidence of a logged-in account.
  const signin=[...document.querySelectorAll('a,button')].some(e=>e.getClientRects().length>0&&/^(?:sign\s*in|log\s*in|login)$/i.test((e.innerText||e.getAttribute('aria-label')||'').trim()));
+ const parseCurrencyAmount=value=>{
+  const m=String(value||'').trim().match(/^(ZMW|K|ZK|USD|EUR|GBP)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)$/i);
+  if(!m)return null;
+  const number=Number(m[2].replaceAll(',',''));
+  if(!Number.isFinite(number)||number<0||number>1e12)return null;
+  const code=m[1].toUpperCase();
+  return {value:number,currency:['K','ZK','ZMW'].includes(code)?'ZMW':code};
+ };
+ const compactWalletAmounts=[...document.querySelectorAll('a,button')]
+  .filter(e=>e.getClientRects().length>0&&/^(?:account|wallet|balance)$/i.test(String(e.getAttribute('aria-label')||'').trim()))
+  .map(e=>parseCurrencyAmount(e.innerText||'')).filter(Boolean);
+ const compactWalletAuthenticated=!loginForm&&!signin&&compactWalletAmounts.length===1;
  const accountHeader=/(?:\bmy account\b|account overview|my wallet|account balance|account details)/i.test(sections.slice(0,140).join(' '));
  // A compact authenticated account panel can show an unlabelled wallet amount.
  // Require a bounded account section and several independent account controls;
@@ -40,7 +52,11 @@
   if(i>=0)accountPanel=sections.slice(i+1,i+16);
  }
  const accountPanelAuthenticated=!loginForm&&!signin&&(structuredPanel||panelHasControls(accountPanel.join(' ')));
- const auth=loginForm&&!signout?'login_required':signout||accountPanelAuthenticated?'probable_authenticated':signin?'unverified':accountHeader?'probable_authenticated':'unverified';
+ const auth=loginForm&&!signout?'login_required':signout||accountPanelAuthenticated||compactWalletAuthenticated?'probable_authenticated':signin?'unverified':accountHeader?'probable_authenticated':'unverified';
+ function compactWalletBalance(){
+  if(!compactWalletAuthenticated)return null;
+  return {...compactWalletAmounts[0],source:'authenticated account header',label:'balance',verification:'candidate_only',confidence:'bounded_visible_control'};
+ }
  function accountPanelBalance(){
   if(!accountPanelAuthenticated)return null;
   // Use only a standalone currency amount before the transaction controls.
@@ -64,7 +80,13 @@
    found.push({value:n,currency:/USD|\$/i.test(combined)?'USD':'ZMW',source:s.slice(0,100),label:type,verification:'candidate_only',confidence:'heuristic'});
   }
   if(found.length===1)return found[0];
-  if(found.length===0&&type==='balance')return accountPanelBalance();
+  if(found.length===0&&type==='balance')return accountPanelBalance()||compactWalletBalance();
+  if(found.length===0&&type==='pending'&&auth==='probable_authenticated'&&
+     /\b(?:there are (?:currently )?)?no open bet(?:slips|s)\b/i.test(all)){
+   const balance=candidate('balance');
+   if(balance)return {value:0,currency:balance.currency,source:'authenticated no-open-bets state',
+     label:'pending',verification:'candidate_only',confidence:'explicit_zero_state'};
+  }
   return null;
  }
  function identityCandidate(){
@@ -184,7 +206,7 @@
  const opportunities=opportunityCandidates();
  const marketQuotes=publicMarketQuotes();
  return {url:location.href,title:document.title,documentReady:document.readyState,visibleText:all.slice(0,12000),elementCount:document.querySelectorAll('*').length,
-  auth,authEvidence:{loginFormVisible:loginForm,logoutControlVisible:signout,signInControlVisible:signin,accountHeaderVisible:accountHeader,accountPanelAuthenticated},
+  auth,authEvidence:{loginFormVisible:loginForm,logoutControlVisible:signout,signInControlVisible:signin,accountHeaderVisible:accountHeader,accountPanelAuthenticated,compactWalletAuthenticated},
   candidates:{balance:candidate('balance'),pending:candidate('pending'),pnl:candidate('pnl')},identity:identityCandidate(),opportunities,marketQuotes,platformDiscovery:platformDiscovery(opportunities,marketQuotes),observedAt:new Date().toISOString(),
   provenance:'browser visible DOM; heuristic candidates not independently verified'};
 })()

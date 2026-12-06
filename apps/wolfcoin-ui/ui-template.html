@@ -1129,7 +1129,9 @@ async function syncNativeAccount(accountId,{quiet=false}={}){
   const d=await window.wolfNative.snapshot({accountId});
   if(d.accountId!==accountId)throw Error('Account identity mismatch');
   if(window.WolfPortfolio)window.WolfPortfolio.ingest(a,d);
-  if(d.auth==='login_required'){
+  const explicitLogin=d.auth==='login_required'||(d.auth==='unverified'&&d.authEvidence?.signInControlVisible&&
+    !d.authEvidence?.logoutControlVisible&&!d.authEvidence?.accountHeaderVisible&&!d.authEvidence?.accountPanelAuthenticated);
+  if(explicitLogin){
    a.status='loggedout';a.sync='Login required · last-known values stale';
   }else if(d.auth==='probable_authenticated'&&(d.authEvidence?.logoutControlVisible||d.authEvidence?.accountPanelAuthenticated)){
    a.status='connected';a.sync='Observed '+new Date(d.observedAt).toLocaleTimeString();a.device='Wolf Browser';

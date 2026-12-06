@@ -90,6 +90,17 @@ assert.equal(compact.auth,'probable_authenticated');
 assert.equal(compact.authEvidence.accountPanelAuthenticated,true);
 assert.equal(compact.candidates.balance.value,3.5);
 assert.equal(compact.candidates.balance.currency,'ZMW');
+const headerWallet=inspect({
+ url:'https://wallet.example.invalid/bets',title:'My Bets',
+ body:'K 3.50\nSports\nOpen\n0\nThere are currently no open betslips.\nDeposit\nWithdraw\nLog out',
+ buttons:[element({text:'K 3.50',label:'Account'}),element({text:'Log out'})]
+});
+assert.equal(headerWallet.auth,'probable_authenticated');
+assert.equal(headerWallet.authEvidence.compactWalletAuthenticated,true);
+assert.equal(headerWallet.candidates.balance.value,3.5);
+assert.equal(headerWallet.candidates.balance.currency,'ZMW');
+assert.equal(headerWallet.candidates.pending.value,0);
+assert.equal(headerWallet.candidates.pending.currency,'ZMW');
 const ambiguous=inspect({url:'https://wallet.example.invalid/account',title:'Account',
  body:'My Account\nK3.50\nK7.00\nDeposit\nWithdraw\nStatement'});
 assert.equal(ambiguous.candidates.balance,null);
