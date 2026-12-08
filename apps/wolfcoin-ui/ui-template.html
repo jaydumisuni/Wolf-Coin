@@ -790,7 +790,7 @@ function wolfChatCardElement(card,message){
     message.text=kind==='proceed'?'Proceed recorded for this exact frozen wager.':'Cancelled before provider submit.';
     message.source='decision';
     const fresh=wolfChatMergeCardState(next.cards,resolved);
-    message.cards=fresh;
+    if(fresh.length)message.cards=[...(message.cards||[]),...fresh];
     toast(kind==='proceed'?'Wager authorized':'Wager cancelled');
    }catch(error){message.text='Action failed: '+String(error);message.source='error';}
    finally{wolfChatBusy=false;wolfChatBusyLabel='Thinking…';renderWolfChat();}
