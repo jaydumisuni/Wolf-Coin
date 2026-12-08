@@ -9,6 +9,7 @@ const {WolfNativeBackend,backendModuleDirectory}=require('./backend_host.cjs');
 const {WolfAppIntegration}=require('./backend_integration.cjs');
 const {WolfVault,originOf,FILL_JS}=require('./wolf_vault.cjs');
 const {settleSnapshot,needsHydrationRetry}=require('./snapshot_readiness.cjs');
+const wolfChatCog=require('./wolf_chat_cog.cjs');
 let appBackend=null,appAdapter=null,backendInitError=null,vaultStore=null;
 function vault(){return vaultStore||(vaultStore=new WolfVault({safeStorage,userData:app.getPath('userData'),allowLoopback:process.env.WOLF_TEST_MODE==='1'}));}
 async function startAppBackend(){
@@ -271,6 +272,7 @@ function setStartup(enabled){
 function setupIPC(){
  const on=(channel,fn)=>ipcMain.handle(channel,async(e,payload)=>{trusted(e);return fn(payload||{});});
  on('wolf:status',()=>({schema:CONTRACT,host:'electron',version:app.getVersion(),browserOpen:!!activeView,accountId:activeAccount,mode:'browser_controls_available'}));
+ on('wolf:chat-classify',p=>wolfChatCog.route(p.message,p.context||{}));
  on('wolf:startup-status',()=>startupStatus());
  on('wolf:startup-set',p=>setStartup(p.enabled));
  on('wolf:window-state',()=>windowState());

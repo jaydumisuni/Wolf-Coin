@@ -1,6 +1,5 @@
 'use strict';
 const {contextBridge,ipcRenderer}=require('electron');
-const wolfChatCog=require('./wolf_chat_cog.cjs');
 const invoke=(channel,payload)=>ipcRenderer.invoke(channel,payload);
 const api={
  version:'0.9.21-dev',contract:'wolf.browser.v1',
@@ -35,7 +34,7 @@ const api={
  vaultFill:entry=>invoke('wolf:vault-fill',entry),
  downloads:()=>invoke('wolf:downloads'),
  openExternal:url=>invoke('wolf:open-external',{url}),
- chatClassify:(message,context={})=>wolfChatCog.route(message,context),
+ chatClassify:(message,context={})=>invoke('wolf:chat-classify',{message,context}),
  onPageState:callback=>{
   if(typeof callback!=='function')throw new TypeError('Callback required');
   const listener=(_event,detail)=>callback(detail);

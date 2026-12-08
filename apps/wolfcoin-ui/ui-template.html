@@ -501,9 +501,9 @@ modal=function(...args){_wolfOriginalModal(...args);if(window.wolfNative&&state.
 // WOLF_CHAT_BEGIN
 const wolfChatMessages=[{role:'wolf',text:'I am Wolf. You can say “check bets”, “what bets can we work with?”, “check both accounts”, or ask about balances and pending exposure. I will do the analysis first and only ask for confirmation when a real wager is ready.'}];
 let wolfChatBusy=false,wolfChatBusyLabel='Thinking…',wolfChatLastIntent=null,wolfChatPendingCount=0;
-function wolfChatPlan(message){
+async function wolfChatPlan(message){
  try{
-  if(window.wolfNative?.chatClassify)return window.wolfNative.chatClassify(message,{lastIntent:wolfChatLastIntent,pendingCount:wolfChatPendingCount,hasBettingAccounts:state.accounts.some(a=>a.type==='Betting'),hasTradingAccounts:state.accounts.some(a=>a.type==='Trading')});
+  if(window.wolfNative?.chatClassify)return await window.wolfNative.chatClassify(message,{lastIntent:wolfChatLastIntent,pendingCount:wolfChatPendingCount,hasBettingAccounts:state.accounts.some(a=>a.type==='Betting'),hasTradingAccounts:state.accounts.some(a=>a.type==='Trading')});
  }catch{}
  const q=String(message||'').trim().toLowerCase();
  if(/\b(?:check|find|scan|what)\b.*\b(?:bets?|wagers?)\b/.test(q))return {intent:'bet_scan',tier:'WARM',route:'fallback',confidence:.8,requiresCurrentness:true};
@@ -623,7 +623,7 @@ function wolfChatWorkspace(){
   }
  };
 }
-function wolfChatIntent(message){return wolfChatPlan(message).intent;}
+async function wolfChatIntent(message){return (await wolfChatPlan(message)).intent;}
 function wolfFmtMoney(value,currency='ZMW'){
  const n=Number(value);if(!Number.isFinite(n))return '—';
  return (currency==='ZMW'?'K':currency+' ')+n.toFixed(2);
@@ -648,7 +648,8 @@ async function wolfChatAccountSummary(backend){
   currency:a.currency||'ZMW',state:a.session_state,freshness:a.freshness
  }});
 }
-async function wolfChatAnswer(message,backend,plan=wolfChatPlan(message)){
+async function wolfChatAnswer(message,backend,plan=null){
+ if(!plan)plan=await wolfChatPlan(message);
  const intent=plan.intent;
  if(intent==='greeting')return {text:'Hi. What do you need?',source:'local'};
  if(intent==='help')return {text:'Try “check bets”, “what bets can we work with?”, “check trades”, “check both accounts”, “what did Wolf pick?”, “why that bet?”, “show balance”, or “pending exposure”. I route sports and trading separately. A real wager becomes a Proceed / Cancel card only after the decision is frozen.',source:'cog'};
@@ -841,7 +842,7 @@ function openWolfChat(){
 async function submitWolfChat(form){
  const message=String(new FormData(form).get('message')||'').trim().slice(0,1200);
  if(!message||wolfChatBusy)return;
- const command=wolfChatCommand(message),plan=command?null:wolfChatPlan(message);
+ const command=wolfChatCommand(message),plan=command?null:await wolfChatPlan(message);
  wolfChatMessages.push({role:'user',text:message});form.reset();wolfChatBusy=true;
  wolfChatBusyLabel=plan?.intent==='bet_scan'?'Checking current bets…':plan?.intent==='trade_scan'?'Checking trading…':plan?.intent==='account_compare'?'Comparing sportsbook accounts…':'Thinking…';
  renderWolfChat();
