@@ -829,3 +829,51 @@ Final installed real-account baseline after read-only revalidation: betPawa ZMW 
 0.9.18 is ready for the first real-time SHADOW trial. A shadow trial may freeze a real Decision Capsule and later score the real event outcome, but it cannot submit a wager or change provider funds.
 
 Contribution: completion + correction + verification; update existing documentation.
+
+
+## 2026-12-08 — installed 0.9.21 COG chat / native authorization acceptance
+
+Wolf chat was promoted to a responsive domain router with chat-native decision actions, using the proven Lumi pattern: deterministic fast paths for obvious commands, bounded residual language interpretation for fuzzy phrasing, and Wolf-owned currentness/action authority.
+
+TTG-Simulation evidence: /home/kratos/projects/TTG-Simulation/artifacts/proofs/wolf-chat-cog-director-20261208-v1
+
+Composed design: fresh 54/54, replay 54/54, holdout 64/64, authority violations 0.
+
+Accepted behavior:
+- status/balance/pending stay HOT;
+- check bets routes WARM / sports;
+- check trades routes WARM / trading;
+- fuzzy sports phrasing such as anything decent tonight? may use the COLD residual-language route;
+- COG interprets/routes only; Wolf backend owns provider truth and financial authority;
+- live sportsbook decisions render as structured chat cards with account, market, selection, odds, stake, probability, EV and edge;
+- final authorization is Proceed / Cancel;
+- typed aliases including sign it resolve to Proceed only for an unambiguous pending action;
+- trading remains available when explicitly requested and stays separate from sportsbook analysis.
+
+Source commits:
+- 7a27ee3 feat(wolf): add responsive COG chat actions
+- 7c719a7 fix(wolf): route COG through sandbox-safe IPC
+
+The first packaged candidate exposed an Electron sandbox preload issue: relative require of wolf_chat_cog.cjs was unavailable. The accepted architecture keeps the sandbox enabled: renderer -> preload trusted IPC -> main-process COG module -> Wolf backend.
+
+Final THETECHGUY Builder-qualified installed 0.9.21-dev identity:
+- Setup SHA-256: 80adbc5f7e2952fcc202c4c5c1ace77b6916cd0b10e49c4dcd3daacae742a4a6
+- EXE SHA-256: 3cc914cff211285aa35a7dd646363946cd98bb2305ab7501e5999d3b3e67c03e
+- ASAR SHA-256: d177ff4b0a4dd6fa3eb396f4e0903e41602fa4971277266940fbe45a98883084
+
+Pre-chat real-state backup: D:\projects\THETECHGUY Software Builder\builder_artifacts\Wolf-Coin\v0.9.21-dev\pre-chat-cog.sqlite3
+Backup SHA-256: 4fec4c358eea1067ca2f331ba4636d2fdd822e4eaeae1b0f79e61056dfda493e
+
+Installed ATHENA acceptance:
+- native bridge/backend/COG classifier loaded;
+- chat header Local COG · HOT / WARM / COLD;
+- opening chat automatically surfaces live_manutd_leipzig_20261208_home;
+- betPawa, Manchester United vs RB Leipzig, score-first context 2-1, Manchester United, odds 2.06, stake ZMW 1, Wolf p 55.0%, EV 13.30%, edge 7.42 pp;
+- status BROWSER_HANDOFF_READY;
+- visible actions Cancel and Proceed;
+- classifier: check bets -> bet_scan sports WARM; check trades -> trade_scan trading WARM; sign it -> proceed sports HOT; anything decent tonight? -> bet_scan sports COLD;
+- authorizations after acceptance: 0;
+- live transactions after acceptance: 0;
+- no provider wager was submitted during chat acceptance.
+
+Contribution: update + correction + completion + verification. Update existing documentation.
