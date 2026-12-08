@@ -684,7 +684,7 @@ async function wolfChatAnswer(message,backend,plan=null){
   if(intent==='proceed')await backend.request('decision.authorize',{domain:'sports',account_id:c.accountId,decision_id:c.decisionId,capsule_sha256:c.capsuleSha256,authorized_at:new Date().toISOString()});
   else await backend.request('decision.authorization.cancel',{domain:'sports',account_id:c.accountId,decision_id:c.decisionId,capsule_sha256:c.capsuleSha256});
   const next=await wolfChatCurrentPending(backend);
-  return {text:intent==='proceed'?'Proceed recorded for that exact frozen wager.':'Cancelled before provider submit.',source:'decision',cards:next.cards};
+  return {text:intent==='proceed'?'Proceed recorded for that exact frozen wager.':'Cancelled before provider submit.',source:'decision',cards:next.cards,resolvedDecisionIds:intent==='cancel'?[c.decisionId]:[]};
  }
 
  if(intent==='bet_scan'){
@@ -786,8 +786,12 @@ function wolfChatCardElement(card,message){
     else await window.wolfBackend.request('decision.authorization.cancel',{domain:'sports',account_id:card.accountId,decision_id:card.decisionId,capsule_sha256:card.capsuleSha256});
     await window.WolfNativeIntegration?.refresh?.();
     const next=await wolfChatCurrentPending(window.wolfBackend);
+    const resolved=kind==='cancel'?[card.decisionId]:[];
     message.text=kind==='proceed'?'Proceed recorded for this exact frozen wager.':'Cancelled before provider submit.';
-    message.source='decision';message.cards=next.cards;toast(kind==='proceed'?'Wager authorized':'Wager cancelled');
+    message.source='decision';
+    const fresh=wolfChatMergeCardState(next.cards,resolved);
+    message.cards=fresh;
+    toast(kind==='proceed'?'Wager authorized':'Wager cancelled');
    }catch(error){message.text='Action failed: '+String(error);message.source='error';}
    finally{wolfChatBusy=false;wolfChatBusyLabel='Thinking…';renderWolfChat();}
   });
@@ -802,6 +806,16 @@ function wolfChatCards(message){
  const wrap=document.createElement('div');
  for(const card of message.cards||[])wrap.append(wolfChatCardElement(card,message));
  return wrap;
+}
+function wolfChatMergeCardState(cards=[],resolvedDecisionIds=[]){
+ const incoming=new Map((cards||[]).map(c=>[c.decisionId,c]));
+ const resolved=new Set(resolvedDecisionIds||[]);
+ for(const message of wolfChatMessages){
+  if(!Array.isArray(message.cards)||!message.cards.length)continue;
+  message.cards=message.cards.map(c=>incoming.get(c.decisionId)||c).filter(c=>!resolved.has(c.decisionId));
+ }
+ const existing=new Set(wolfChatMessages.flatMap(m=>(m.cards||[]).map(c=>c.decisionId)));
+ return (cards||[]).filter(c=>!existing.has(c.decisionId)&&!resolved.has(c.decisionId));
 }
 function renderWolfChat(){
  const log=document.querySelector('#wolf-chat-log');if(!log)return;
@@ -849,7 +863,8 @@ async function submitWolfChat(form){
  try{
   const answer=command?{text:await wolfChatRunCommand(command,wolfChatWorkspace()),source:'workspace'}:await wolfChatAnswer(message,window.wolfBackend,plan);
   const normalized=typeof answer==='string'?{text:answer,source:'local'}:answer;
-  wolfChatMessages.push({role:'wolf',text:String(normalized.text||''),source:normalized.source||'local',cards:normalized.cards||[]});
+  const freshCards=wolfChatMergeCardState(normalized.cards||[],normalized.resolvedDecisionIds||[]);
+  wolfChatMessages.push({role:'wolf',text:String(normalized.text||''),source:normalized.source||'local',cards:freshCards});
   if(plan?.intent&&plan.intent!=='unknown')wolfChatLastIntent=plan.intent;
  }catch(error){wolfChatMessages.push({role:'wolf',text:'I could not complete that request. '+String(error?.message||error),source:'error'});}
  finally{wolfChatBusy=false;wolfChatBusyLabel='Thinking…';if(wolfChatMessages.length>61)wolfChatMessages.splice(1,wolfChatMessages.length-61);renderWolfChat();}
