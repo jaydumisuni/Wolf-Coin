@@ -1,9 +1,10 @@
 {
-  "base_head": "fc356093d3fe279891fd9c12aa9d7965409020a2",
-  "candidate_content_sha256": "3f6b225065d6e362c2eb5882643c55181571c0cde2561ec2662dcd72b9df8482",
+  "candidate_content_authority": "98ad0e91571104ec883edd4f81a114cb066395b91ee146d45452e15b52e082b2",
   "cookpit": {
-    "heavy": "PASS",
-    "micro": "PASS"
+    "frontier_heavy": "PASS",
+    "frontier_micro": "PASS",
+    "public_heavy": "PASS",
+    "public_micro": "PASS"
   },
   "date": "2026-12-08",
   "files": {
@@ -15,9 +16,41 @@
       "bytes": 8263,
       "sha256": "32f1e8b7b0ee3740c259095bbfdf18368aadbb41b1df7ef646646893d773f63d"
     },
+    "final-frontier-cookpit-heavy.json": {
+      "bytes": 9154,
+      "sha256": "1aea0059ee68f76f87ac98e9bbd62d31ca8871ecb5b17c1ffe766691ff46df1d"
+    },
+    "final-frontier-cookpit-micro.json": {
+      "bytes": 5372,
+      "sha256": "6e186428f1b103f3502e0df442d8b3281e1620ad143a572a1f2c624ffd345c90"
+    },
+    "public-cleanclone-cookpit-heavy.json": {
+      "bytes": 2634,
+      "sha256": "9dfb8db170aaa0f4a6aac7cba3b71792b8aaa5f6fa1ee833ca670191838d3334"
+    },
+    "public-cleanclone-cookpit-micro.json": {
+      "bytes": 2384,
+      "sha256": "214dd1d5556442dc7c4d960be4f0884d1a146340950ffc38c3aa1a60f28527a8"
+    },
+    "sim-holdout-replay.json": {
+      "bytes": 154656,
+      "sha256": "5d4747269e176ee1aad06b89e76979971161325e9033ba2d39d1c3e059f58d3d"
+    },
+    "sim-holdout.json": {
+      "bytes": 154656,
+      "sha256": "5d4747269e176ee1aad06b89e76979971161325e9033ba2d39d1c3e059f58d3d"
+    },
+    "sim-main-replay.json": {
+      "bytes": 159432,
+      "sha256": "cc9ea781f0129e9c6eb4cb4640e2bd7ef7d70bf14a641df2f4611bc7d629efd1"
+    },
+    "sim-main.json": {
+      "bytes": 159432,
+      "sha256": "cc9ea781f0129e9c6eb4cb4640e2bd7ef7d70bf14a641df2f4611bc7d629efd1"
+    },
     "srg-review.json": {
-      "bytes": 443226,
-      "sha256": "821b1dade248f33ff5add9c6da3c425099948b8f3d72fc482a712abb327cefbe"
+      "bytes": 431098,
+      "sha256": "f32fa1160ad4ff2914dd98c8fa09e7eab09b401fa2ca1bcaf1561c1f9d0509a8"
     },
     "tenfold-approved-live-gap.json": {
       "bytes": 2993,
@@ -26,14 +59,23 @@
     "tenfold-derivatives-gap.json": {
       "bytes": 2345,
       "sha256": "c03033ce2a2e904d2e0ae41f7c0616097b18425d47618d7c3943932799873333"
+    },
+    "tenfold-frontier-closeout.json": {
+      "bytes": 2105,
+      "sha256": "165d7494e615cdb81a6d4adf8d31039e0890c7768b9ae774ef0b9825473a1bca"
     }
   },
+  "final_frontier_base": "e4ab4e91212ad77459d26006e8a22403d801e144",
   "financial_effect": {
     "live_order_submitted": false,
     "real_provider_action_performed": false
   },
-  "owner_backend_content_sha256": "36db22f75bce063ab039f813e201bbecb79a1dc5523d5bcd204cd9d788809b49",
-  "schema": "wolf.approved-live.proof.v1",
+  "initial_source_head": "fc356093d3fe279891fd9c12aa9d7965409020a2",
+  "integration_head_before_final_evidence_commit": "537e7dd89e574cf5836833e691f6555e712bb087",
+  "owner_backend_authority": "c7e4097888750f4f14088d2b8665150d494054595131cbb45bbdf8308eb0420f",
+  "owner_contracts_sha256": "3db8e628c79bdc92d24f81e2d325a530ba67d84c7ca458561c412a8f31357ed8",
+  "owner_store_sha256": "e1bc0b85dbd080837272657eeb1fa678e49bfcb82c9bcc295f394bbeb0358631",
+  "schema": "wolf.approved-live.final-proof.v2",
   "simulation": {
     "holdout": "15/15",
     "holdout_digest": "sha256:30c65427471888b8bfda81e74e9aa9b64a5849a7f693e7d1b26e44cef6b90df6",
@@ -42,17 +84,9 @@
     "sensitivity": "21/21",
     "winner": "wolf-v5-compact-approved-live"
   },
-  "srg": {
-    "implementation_without_tests_finding_present": false,
-    "known_mismatch": "Generic SRG CI detector recognizes only .github/workflows YAML; no GitHub Actions workflow was added.",
-    "remaining_required_actions": [
-      "Satisfy repository_standard_proof for engineering_standard."
-    ],
-    "verdict": "REQUEST_CHANGES",
-    "wolf_specific_major_or_blocker_findings": 0
-  },
-  "tenfold": {
-    "approved_live_gap_campaign_digest": "4ee34b0429ff2aa40b6a11c0d3fe8d5589c4239e5c0d751107189496b6dad30f",
-    "derivatives_gap_campaign_digest": "1de5aefeef9659a52c490fb2d0b535892fedcda7486214a15b89ec9702b8eef9"
-  }
+  "srg_head": "555c3ecf0e26e5fc99ad7a1f2b7d7c5c418c37df",
+  "srg_major_or_blocker_findings": 0,
+  "srg_required_actions": [],
+  "srg_verdict": "APPROVE",
+  "tenfold_frontier_closeout_digest": "6e48103998bd37a8b5e4aa2c95f6ac7a3c562592a0ab8460cd1c8b931f88bf4b"
 }

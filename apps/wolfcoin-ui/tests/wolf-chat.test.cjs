@@ -55,6 +55,30 @@ const answer=ctx.wolfChatAnswer;
  await run(parse('set search engine to bing'),ui);assert.equal(prefs.searchEngine,'bing');
  for(const command of ['open __proto__','open constructor','execute javascript','remove all accounts','open financial report and delete accounts','submit a wager','turn on automation','set search engine to arbitrary'])assert.equal(parse(command),null);
  await assert.rejects(()=>run(parse('turn on notifications'),{...ui,action:async()=>{}}),/not applied/);
+
+ const handoff=[];
+ ctx.state={accounts:[
+  {id:'bet_fixture',name:'Sports Fixture',url:'https://sports.invalid/',type:'Betting'},
+  {id:'trade_fixture',name:'Binance',url:'https://www.binance.bh/',type:'Trading'}
+ ]};
+ ctx.closeModal=()=>handoff.push(['close']);
+ ctx.createTab=(url,id)=>handoff.push(['tab',url,id]);
+ ctx.navigate=page=>handoff.push(['page',page]);
+ ctx.logEvent=(title,detail,type)=>handoff.push(['event',title,detail,type]);
+ ctx.toast=message=>handoff.push(['toast',message]);
+ const tradeCard={domain:'trading',kind:'trade',accountId:'trade_fixture',selection:'SELL',market:'1000PEPEUSDT',entryPrice:.00365,leverage:20,stake:45,currency:'USDT'};
+ assert.equal(ctx.wolfAuthorizedProviderAccount(tradeCard).type,'Trading');
+ assert.equal(ctx.wolfAuthorizedProviderAccount({...tradeCard,accountId:'bet_fixture'}),null,
+  'trading handoff must not fall back to a betting account');
+ const opened=await ctx.wolfOpenAuthorizedProvider(tradeCard);
+ assert.equal(opened.domain,'trading');
+ assert.equal(opened.accountId,'trade_fixture');
+ assert.equal(opened.url,'https://www.binance.bh/');
+ assert(handoff.some(x=>x[0]==='tab'&&x[1]==='https://www.binance.bh/'&&x[2]==='trade_fixture'));
+ assert(handoff.some(x=>x[0]==='event'&&x[1]==='Authorized placement handoff'&&x[3]==='Trades'));
+ assert(handoff.some(x=>x[0]==='toast'&&/Verify the provider order before its final submit/.test(x[1])));
+ console.log('WOLF_TRADING_PROVIDER_HANDOFF_PASS');
+
  console.log('WOLF_CHAT_WORKSPACE_COMMANDS_PASS');
  console.log('WOLF_CHAT_READ_ONLY_CONVERSATION_PASS');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -73,6 +73,17 @@ const backend=new WolfNativeBackend({stateDir,moduleDir:path.join(__dirname,'..'
   assert.equal(accepted.status,'AWAITING_PLATFORM_RECONCILIATION');
   assert.equal(accepted.authorization_consumed,true);
 
+  const refreshed=await propose('trade_same_state_refresh');
+  const refreshedAuth=await authorize(refreshed);
+  await observe(.105);
+  const refreshedAccount=await app.request('account.read',{domain:'trading',account_id:acct.id});
+  assert.notEqual(refreshedAccount.latest_financial.observation_id,refreshedAuth.observation_id,
+    'provider handoff refresh must create newer observation evidence in this fixture');
+  const refreshedAccepted=await submitted(refreshed,'after_same_state_refresh','6'.repeat(64));
+  assert.equal(refreshedAccepted.status,'AWAITING_PLATFORM_RECONCILIATION');
+  assert.equal(refreshedAccepted.authorization_consumed,true,
+    'same-session same-financial-state refresh must not invalidate Proceed');
+
   const drift=await propose('trade_state_drift');
   await authorize(drift);
   await observe(.106);

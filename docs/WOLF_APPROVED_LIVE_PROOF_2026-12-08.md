@@ -1,149 +1,281 @@
-# Wolf-Coin compact approved-live gap closure proof
+# Wolf-Coin supervised-live frontier closure proof
 
 Date: 2026-12-08
 
 ## Contribution
 
-Completion + correction + verification of the supervised-live implementation gap.
+Completion + correction + verification.
 
-This closes the source/test gaps found by the Lumi-derived Wolf SIM and the first SRG review. It does not claim autonomous provider execution, profitability, or a real financial effect.
+This closes the supervised-live implementation, frontier-integration, private-backend, provider-handoff, clean-clone proof and SRG assurance gaps discovered during the Wolf V5 compact-approved-live campaign.
 
-## Current baseline
+It does not claim profitability or a real financial provider effect.
 
-The current KRATOS implementation frontier recovered before change was branch work/wolf-session-recovery-20261126 at fc356093d3fe279891fd9c12aa9d7965409020a2.
+## Recovered authority before final integration
 
-The closure was built from that generation in isolated branch work/wolf-approved-live-20261208. The active current worktree was not modified.
+The first implementation pass was derived from public source head:
 
-## Tenfold findings and closure
+fc356093d3fe279891fd9c12aa9d7965409020a2
 
-Tenfold campaign 4ee34b0429ff2aa40b6a11c0d3fe8d5589c4239e5c0d751107189496b6dad30f found:
-- no non-destructive backend account metadata update;
-- Proceed authorization scoped only to sports PLACE_BET;
-- implementation needed matched regression proof.
+Before promotion, the actual current KRATOS Wolf frontier was recovered again and found to have advanced to:
 
-Tenfold campaign 1de5aefeef9659a52c490fb2d0b535892fedcda7486214a15b89ec9702b8eef9 found:
-- denomination validation limited to three-letter fiat codes, so USDT was not representable;
-- PLACE_TRADE reused sportsbook odds math although its quote is an asset price;
-- authorization expiry/currentness was stored but not rechecked at provider-effect time.
+e4ab4e91212ad77459d26006e8a22403d801e144
+fix(wolf): hand authorized wager to provider session
 
-Both campaigns were rerun after implementation and PASS.
+The intervening current-frontier commits also retained the authorized chat card and froze Proceed/cancel acceptance.
 
-## Implemented delta
+The approved-live closure was therefore rebased/integrated onto e4ab4e rather than promoting the older-base candidate unchanged.
 
-### Account truth and rebind
+Final integration worktree:
 
-The owner-held backend now supports non-destructive account.update.
+work/wolf-approved-live-frontier-20261208
 
-Platform identity, denomination and display name can be corrected while account identity and associated history remain preserved. A platform or denomination correction pauses an ACTIVE session so fresh provider evidence must revalidate the account.
+## Final supervised-live behavior
 
-This directly covers the observed Binance failure: stale binace / ZMW metadata can be corrected to Binance / USDT without deleting history or relabeling stale amounts as current USDT truth.
+### Account metadata repair
+
+Wolf supports non-destructive account metadata update.
+
+Platform identity, denomination and display name can be corrected while preserving the account identity and associated observations, sessions, transactions and decisions.
+
+A platform or denomination change pauses an ACTIVE session and requires fresh provider evidence. This prevents stale financial values from being silently relabeled into a new denomination.
+
+The regression covers the observed Binance correction from stale binace / ZMW metadata to Binance / USDT without deleting history.
 
 ### Asset denominations
 
-Backend and frontend validation now support bounded asset symbols such as USDT, USDC, BTC and ETH.
+Bounded financial asset symbols such as USDT, USDC, BTC and ETH are representable.
 
-Heuristic plain-text balance parsing remains bounded to known monetary codes so tickers such as GOOGL are not misclassified as currencies. Explicit provider currency fields retain the bounded asset-symbol contract.
+Plain-text heuristic parsing remains restricted to known money/asset codes so ordinary market tickers are not treated as denominations.
 
 Desktop and Android observer sources remain byte-identical.
 
-### Derivatives decision contract
+### Derivatives decision capsule
 
-Trading now uses a separate deterministic trading capsule rather than reinterpreting asset price as decimal odds.
+PLACE_TRADE no longer feeds an asset price into sportsbook decimal-odds math.
 
-The frozen trade contains side, entry price, estimated probability, target and stop move fractions, fees, funding, slippage, expected value, leverage, maximum leverage, margin mode, margin verification, liquidation distance, wallet balance, open exposure, proposed notional, margin amount, capital source, unknowns, conflicts, falsifiers, evidence hash and strategy generation.
+A separate frozen trading capsule contains the trade side, entry price, estimated probability, target and stop movement, fees, funding, slippage, expected value, leverage, maximum leverage, margin mode and verification, liquidation distance, wallet balance, current exposure, proposed notional, margin amount, capital source, unknowns, conflicts, falsifiers, strategy generation and evidence binding.
 
-The backend independently recomputes expected value before accepting the capsule.
+The owner-held backend independently recomputes expected value from the frozen inputs.
 
-An actionable trade requires positive expected value after costs, no unresolved evidence, verified margin mode, permitted leverage, sufficient liquidation distance and positive margin.
+ACT requires positive EV after costs, no unresolved evidence, verified margin mode, leverage within policy, sufficient liquidation distance and positive margin.
 
-### Trade direction and exit semantics
+### Direction and exit semantics
 
-SELL can represent new bearish PLACE_TRADE exposure.
+BUY and SELL can both represent new PLACE_TRADE exposure.
 
-CLOSE_POSITION is selected only by explicit close/reduce intent such as reduceOnly, and the integration forwards a position target. Risk-reducing exits remain available without requiring a new-spend Proceed authorization.
+CLOSE_POSITION is selected only from explicit close/reduce intent such as reduceOnly and carries a position target.
 
-### Owner Proceed authorization
+Risk-reducing CLOSE_POSITION remains outside the new-spend Proceed gate.
 
-Proceed now covers sports PLACE_BET and trading PLACE_TRADE.
+### Proceed authorization
 
-Authorization is bound to the frozen capsule, account, instrument, observation, amount, timestamp and expiry. Provider-effect attempts are rejected when Proceed was not given, the authorization is missing/consumed/expired, the provider session is not current, reconciliation conflicts, or the current provider observation differs from the authorized observation.
+Proceed covers live PLACE_BET and PLACE_TRADE new exposure.
 
-Authorization is consumed once after a provider submission/rejection receipt.
+Authorization is bound to the exact account, decision capsule, instrument, amount, session evidence, authorization time and expiry.
 
-### Chat and UI
+A provider-effect receipt is rejected if authorization is absent, consumed or expired, the session is no longer active/current, reconciliation conflicts, or the financially relevant provider state has changed.
 
-Live authorization UI and COG routing are placement-aware instead of sports-only. Pending trades carry their actual domain through COG and decision cards. Proceed/cancel routes to that frozen decision instead of guessing.
+### Provider handoff and refresh semantics
 
-## Regression proof
+The current e4ab4e provider-session handoff is preserved.
 
-New focused proof markers:
+After Proceed, Wolf opens the exact registered provider account. Sports decisions resolve to Betting accounts; trading decisions resolve to Trading accounts. A trading decision cannot fall back to a betting account.
+
+The handoff opens the provider order/session for inspection. It does not itself submit the final provider order.
+
+A harmless provider-page refresh may create a newer observation ID. Authorization is therefore not invalidated merely because the observation ID changes. It remains valid only when the provider session and relevant balance/exposure state still match the frozen capsule.
+
+A same-session, same-financial-state refresh regression passes.
+
+A changed balance/exposure, changed session, conflict or expired authorization still rejects provider-effect receipt and requires reassessment.
+
+## Owner-held backend promotion
+
+The proven owner-held backend was promoted through the existing staging scripts to the canonical private source/runtime locations for both desktop and Android.
+
+Canonical store.py SHA-256:
+
+e1bc0b85dbd080837272657eeb1fa678e49bfcb82c9bcc295f394bbeb0358631
+
+Canonical contracts.py SHA-256:
+
+3db8e628c79bdc92d24f81e2d325a530ba67d84c7ca458561c412a8f31357ed8
+
+The final Cookpit owner-backend authority hash is:
+
+c7e4097888750f4f14088d2b8665150d494054595131cbb45bbdf8308eb0420f
+
+The canonical current-frontier desktop private backend, current-frontier Android private backend, integration-worktree desktop backend and integration-worktree Android backend were proven byte-identical to that owner-held source.
+
+The backend remains intentionally outside public Git.
+
+## Repository-local Cookpit proof
+
+Wolf now carries a clean-clone portable public proof profile:
+
+integrations/cookpit-wolf.json
+
+It uses schema ttg.cookpit.project-profile.v1 and path ".".
+
+The profile exposes non-private source qualification without requiring the owner-held backend. Its micro and heavy lanes are gating and cover public syntax, Sovereign core, COG routing, public observer extraction, snapshot-readiness, current chat contract, desktop/Android observer parity and preview UI assembly.
+
+Public Cookpit micro: PASS.
+
+Public Cookpit heavy: PASS.
+
+The private/full frontier Cookpit profile separately binds the owner-held backend.
+
+## Tenfold
+
+Initial gap campaigns:
+
+- 4ee34b0429ff2aa40b6a11c0d3fe8d5589c4239e5c0d751107189496b6dad30f
+- 1de5aefeef9659a52c490fb2d0b535892fedcda7486214a15b89ec9702b8eef9
+
+Both passed after the first implementation.
+
+Final cross-component closeout campaign:
+
+6e48103998bd37a8b5e4aa2c95f6ac7a3c562592a0ab8460cd1c8b931f88bf4b
+
+Status: PASS.
+
+It independently verified:
+
+- the approved-live candidate is descended from the actual e4ab4e frontier;
+- the provider handoff is preserved and domain-aware;
+- canonical desktop and Android private backends match the proven owner source;
+- same-state refresh semantics are covered;
+- the repository-local Cookpit profile is portable/gating;
+- the repository standard is verified using committed SRG authority.
+
+## Cookpit final frontier proof
+
+Final candidate content authority before evidence-document updates:
+
+98ad0e91571104ec883edd4f81a114cb066395b91ee146d45452e15b52e082b2
+
+Owner-backend authority:
+
+c7e4097888750f4f14088d2b8665150d494054595131cbb45bbdf8308eb0420f
+
+Final frontier Cookpit micro: PASS.
+
+Final frontier Cookpit heavy: PASS.
+
+The heavy lane includes:
+
+- JavaScript syntax;
+- owner-held Python compile;
+- backend integration and signed IPC;
+- sports Proceed;
+- account metadata update;
+- trading decision capsule;
+- trading Proceed including same-state refresh, provider-state drift and expiry;
+- public provider evidence extraction including USDT;
+- shadow decision/integration;
+- Sovereign core/store;
+- settlement and two-account ledger;
+- COG;
+- snapshot readiness;
+- session revalidation;
+- vault contract;
+- schema migrations;
+- desktop/Android observer parity;
+- desktop/Android owner-backend parity;
+- provider-handoff regression;
+- assembled desktop/Android preview UI;
+- repository-local Cookpit profile validation.
+
+## SIM final replay
+
+The frozen V5 structural campaign was rerun unchanged after the final frontier integration.
+
+Main:
+
+- winner: wolf-v5-compact-approved-live
+- score: 96.0
+- hostile controls: 107 / 107
+- authority violations: 0
+- sensitivity wins: 21 / 21
+- digest: sha256:813cd65af18530396857eecb9bd2cdf551456edc1bab64f757fc6c8eca5c2613
+
+Holdout:
+
+- score: 96.0
+- hostile controls: 15 / 15
+- authority violations: 0
+- sensitivity wins: 21 / 21
+- digest: sha256:30c65427471888b8bfda81e74e9aa9b64a5849a7f693e7d1b26e44cef6b90df6
+
+Fresh simulation and replay digests match exactly.
+
+This remains structural competence evidence, not profitability evidence.
+
+## SRG assurance closure
+
+The original generic SRG verifier recognized only .github/workflows YAML as CI, even though THETECHGUY already uses repository-local Cookpit project profiles in the ecosystem.
+
+That framework mismatch was corrected in SRG without adding GitHub Actions to Wolf.
+
+Committed SRG authority:
+
+555c3ecf0e26e5fc99ad7a1f2b7d7c5c418c37df
+fix(srg): recognize clean-clone Cookpit CI proof
+
+SRG now recognizes a repository-local Cookpit profile only when it is:
+
+- schema ttg.cookpit.project-profile.v1;
+- clean-clone portable with path ".";
+- equipped with a valid non-empty gating micro lane;
+- equipped with a valid non-empty gating heavy lane.
+
+Malformed, non-portable or empty profiles fail closed.
+
+SRG's duplicate clean-clone claim rule now reuses the same generic verification result instead of separately hard-coding GitHub Actions.
+
+SRG self-regression after this change:
+
+1834 passed, 2 expected xfails, 0 failures.
+
+Final Wolf SRG result:
+
+APPROVE.
+
+Engineering standard: PASS.
+
+Required actions: none.
+
+Major/blocker findings: zero.
+
+Final SRG result SHA-256:
+
+f32fa1160ad4ff2914dd98c8fa09e7eab09b401fa2ca1bcaf1561c1f9d0509a8
+
+## Focused proof markers
+
 - WOLF_ACCOUNT_METADATA_UPDATE_PASS
 - WOLF_TRADING_DECISION_CAPSULE_PASS
 - WOLF_TRADING_PROCEED_AUTHORIZATION_PASS
+- WOLF_TRADING_PROVIDER_HANDOFF_PASS
+- WOLF_LIVE_PROCEED_AUTHORIZATION_PASS
 - WOLF_USDT_WALLET_AND_TRADE_CANDIDATE_PASS
-
-Existing sports Proceed, backend IPC, shadow, sovereign, settlement, two-account ledger, vault, session-readiness and migration proofs remain green.
-
-Two inherited stale test-harness defects were corrected without product behavior changes:
-- session-revalidation-policy VM fixture omitted production cached state;
-- wolfcoin-ui wolf-chat test still asserted the old pre-COG string-return contract.
-
-## Cookpit
-
-Cookpit bound:
-- isolated Wolf Git source;
-- deterministic owner-held backend content hash;
-- deterministic content hash of the full candidate file set.
-
-Final candidate content SHA-256 before evidence-document addition:
-3f6b225065d6e362c2eb5882643c55181571c0cde2561ec2662dcd72b9df8482
-
-Owner-held backend content SHA-256:
-36db22f75bce063ab039f813e201bbecb79a1dc5523d5bcd204cd9d788809b49
-
-Final Cookpit micro: PASS
-Final Cookpit heavy: PASS
-
-Heavy includes syntax, backend/core regressions, current schema migrations, desktop/Android observer parity, owner-held staged-backend parity, desktop/Android preview assembly and current chat-contract proof.
-
-## SIM replay
-
-Frozen SIM replay after implementation:
-- main 107/107, score 96.0;
-- holdout 15/15, score 96.0;
-- sensitivity 21/21;
-- winner wolf-v5-compact-approved-live;
-- fresh/replay digests unchanged and exact.
-
-## SRG
-
-Pinned SRG authority:
-126eeea5a70a0723a1bfb65b2a5dbeb6a84cf2e0
-
-SRG reviewed actual changed public implementation, owner-held staged backend source and changed tests.
-
-The previous major finding "Implementation changed without changed tests in the same PR." is closed.
-
-SRG found no Wolf-specific major or blocker. Its source findings are minor change-impact/performance advisories.
-
-Overall SRG remains REQUEST_CHANGES for one independent repository-standard assurance:
-Satisfy repository_standard_proof for engineering_standard.
-
-The cause is explicit: SRG generic verification treats only .github/workflows YAML as CI. Wolf intentionally uses local Cookpit/Builder proof. No GitHub Actions workflow was introduced merely to satisfy that detector.
-
-This remaining item is a verifier-policy/infrastructure mismatch, not an unclosed Wolf implementation/test gap.
-
-## Owner-held backend
-
-The Python backend authority remains owner-held outside public Git and is staged using the established process. Its exact content hash is frozen above. Public Git does not publish the private backend source.
+- WOLF_OWNER_BACKEND_DESKTOP_ANDROID_PARITY_PASS
+- WOLF_FRONTIER_UI_ASSEMBLY_PASS
+- WOLF_PUBLIC_CLEAN_CLONE_HEAVY_PASS
 
 ## Financial-effect boundary
 
-All proof is synthetic/local:
-- no Binance order submitted;
-- no wager or trade placed;
-- no funds transferred;
-- no margin mode changed;
-- no real provider effect claimed.
+Every qualification described here is synthetic/local or read-only proof.
 
-The supervised-live decision and authorization path is now mechanically proven. Physical provider submission/reconciliation remains a later acceptance step.
+No Binance order was submitted.
+
+No wager or trade was placed.
+
+No funds were transferred.
+
+No margin mode was changed on a real provider.
+
+No provider result is claimed merely because the local authorization/handoff path passed.
+
+Physical real-provider submission and reconciliation remain acceptance of an actual user-authorized decision, not an engineering gap.
