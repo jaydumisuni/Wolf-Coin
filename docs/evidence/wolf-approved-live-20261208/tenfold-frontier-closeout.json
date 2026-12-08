@@ -1,5 +1,5 @@
 {
-  "campaignDigest": "6e48103998bd37a8b5e4aa2c95f6ac7a3c562592a0ab8460cd1c8b931f88bf4b",
+  "campaignDigest": "d12cf0511b41fe73243030fe36f8151ca769536cad50628a3eb60abdbe61b9f9",
   "council": {
     "accepted_for_rebrief": true,
     "anomalies": [],
@@ -21,10 +21,10 @@
     ]
   },
   "heads": {
-    "frontier": "e4ab4e91212ad77459d26006e8a22403d801e144",
+    "frontier": "0426b4ce998b65e106fd09858f6c53adbe0f7571",
     "srg": "555c3ecf0e26e5fc99ad7a1f2b7d7c5c418c37df",
     "tenfold": "120c071438f07ee9e669414855a2d27bebb0a411",
-    "wolf": "537e7dd89e574cf5836833e691f6555e712bb087"
+    "wolf": "b4682a746cc7cf952dd688b89c564a9993da2e7a"
   },
   "profile": {
     "applicable_methods": [
@@ -50,7 +50,7 @@
     "frontier": {
       "domain_aware": true,
       "frontier_base": "e4ab4e91212ad77459d26006e8a22403d801e144",
-      "head": "537e7dd89e574cf5836833e691f6555e712bb087",
+      "head": "b4682a746cc7cf952dd688b89c564a9993da2e7a",
       "ok": true,
       "provider_handoff_preserved": true
     },
@@ -63,6 +63,6 @@
     }
   },
   "schema": "ttg.tenfold.wolf-frontier-closeout/1",
-  "sourceBinding": "b66d9521da73a4408c4d6738dcee8d7d21bbcb2c54d060d5ff7617a1bd7d4ef5",
+  "sourceBinding": "7384c24146cde8dc39296fb25feb31ce292b2ac09186e71bc9db62fbeca34875",
   "status": "PASS"
 }

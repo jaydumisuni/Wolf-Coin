@@ -136,7 +136,7 @@ Both passed after the first implementation.
 
 Final cross-component closeout campaign:
 
-6e48103998bd37a8b5e4aa2c95f6ac7a3c562592a0ab8460cd1c8b931f88bf4b
+d12cf0511b41fe73243030fe36f8151ca769536cad50628a3eb60abdbe61b9f9
 
 Status: PASS.
 
@@ -250,7 +250,7 @@ Major/blocker findings: zero.
 
 Final SRG result SHA-256:
 
-f32fa1160ad4ff2914dd98c8fa09e7eab09b401fa2ca1bcaf1561c1f9d0509a8
+765866e068e846f00b1b8d50014a65ba0371c0a901c3b2a4289aa986376fa2b3
 
 ## Focused proof markers
 
@@ -280,9 +280,9 @@ No provider result is claimed merely because the local authorization/handoff pat
 
 Physical real-provider submission and reconciliation remain acceptance of an actual user-authorized decision, not an engineering gap.
 
-## Final pushed-commit and clean-clone confirmation
+## Intermediate pushed-commit and clean-clone confirmation
 
-The source/evidence commit was pushed as:
+Before concurrent frontier work was discovered, the source/evidence commit was pushed as:
 
 b0629dda96e4d1bfc75b9a66cdca894308f763f2
 fix(wolf): close final supervised-live frontier gaps
@@ -314,3 +314,73 @@ Clean-clone Cookpit heavy: PASS.
 The clean clone was Git-clean during both lanes and bound to b0629dda96e4d1bfc75b9a66cdca894308f763f2.
 
 This directly proves that Wolf's public verification profile does not accidentally depend on private backend bytes.
+
+
+## Superseding concurrent-frontier integration
+
+During final promotion, the active Wolf frontier advanced again to:
+
+0426b4ce998b65e106fd09858f6c53adbe0f7571
+fix(wolf): bound provider refresh in chat
+
+Promotion correctly stopped because the active branch was no longer an ancestor of the previously proven head.
+
+That concurrent work added bounded provider navigation/snapshot deadlines, bounded per-account chat refresh and desktop host version 0.9.25-dev.
+
+It was merged as a true second parent instead of being overwritten or cherry-picked away.
+
+The combined source head is:
+
+b4682a746cc7cf952dd688b89c564a9993da2e7a
+test(wolf): gate bounded provider refresh
+
+The merge preserves both families of behavior:
+
+- bounded provider navigation and snapshot deadlines;
+- responsive chat fallback on refresh timeout;
+- domain-aware sports/trading Proceed;
+- exact provider-account handoff;
+- USDT and derivatives capsule support;
+- same-session/same-financial-state Proceed survival across harmless provider refresh;
+- balance/exposure/session/expiry invalidation.
+
+The concurrent timeout implementation originally carried no dedicated regression. The final source adds:
+
+- WOLF_PROVIDER_REFRESH_DEADLINE_PASS
+- WOLF_CHAT_BOUNDED_REFRESH_PASS
+
+Final merged candidate-content authority:
+
+01ff9d3531fb84635877ccd636ded34de63788dff80c60213d26a21a9fcc7e39
+
+Owner-backend authority remains:
+
+c7e4097888750f4f14088d2b8665150d494054595131cbb45bbdf8308eb0420f
+
+Final merged Tenfold closeout: PASS.
+
+Final merged Cookpit micro: PASS.
+
+Final merged Cookpit heavy: PASS.
+
+Final merged SIM remains 107/107 main, 15/15 holdout and 21/21 sensitivity with exact replay digests.
+
+Final merged SRG: APPROVE.
+
+Final merged SRG required actions: none.
+
+Final merged SRG engineering standard: PASS.
+
+Final merged SRG result SHA-256:
+
+765866e068e846f00b1b8d50014a65ba0371c0a901c3b2a4289aa986376fa2b3
+
+A fresh Git clone of b4682a746cc7cf952dd688b89c564a9993da2e7a was created with the owner-held desktop/Android backend absent.
+
+Repository-local Cookpit micro: PASS.
+
+Repository-local Cookpit heavy: PASS.
+
+The clean clone was Git-clean during both lanes.
+
+This b4682a7 proof supersedes the earlier b0629dd source checkpoint.

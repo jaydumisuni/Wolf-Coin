@@ -3,20 +3,20 @@
     "primary": {
       "branch": "work/wolf-approved-live-frontier-20261208",
       "clean": true,
-      "head": "b0629dda96e4d1bfc75b9a66cdca894308f763f2",
+      "head": "b4682a746cc7cf952dd688b89c564a9993da2e7a",
       "kind": "git",
       "path": ".",
-      "value": "b0629dda96e4d1bfc75b9a66cdca894308f763f2"
+      "value": "b4682a746cc7cf952dd688b89c564a9993da2e7a"
     }
   },
   "bindings_end": {
     "primary": {
       "branch": "work/wolf-approved-live-frontier-20261208",
       "clean": true,
-      "head": "b0629dda96e4d1bfc75b9a66cdca894308f763f2",
+      "head": "b4682a746cc7cf952dd688b89c564a9993da2e7a",
       "kind": "git",
       "path": ".",
-      "value": "b0629dda96e4d1bfc75b9a66cdca894308f763f2"
+      "value": "b4682a746cc7cf952dd688b89c564a9993da2e7a"
     }
   },
   "commands": [
@@ -68,14 +68,26 @@
       "stderr": "",
       "stdout": "WOLF_CHAT_COG_PASS\n",
       "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "apps/wolfcoin-desktop/tests/provider-refresh-boundary.test.cjs"
+      ],
+      "exit_code": 0,
+      "failure_state": null,
+      "gating": true,
+      "stderr": "",
+      "stdout": "WOLF_PROVIDER_REFRESH_DEADLINE_PASS\n",
+      "timed_out": false
     }
   ],
-  "evidence_path": "/home/kratos/.local/state/ttg-cookpit-wolf-cleanclone-final/projects/wolf-coin-public/evidence/20261208T102444Z-micro-d9d60538b5d3.json",
-  "head": "b0629dda96e4d1bfc75b9a66cdca894308f763f2",
+  "evidence_path": "/home/kratos/.local/state/ttg-cookpit-wolf-cleanclone-merged/projects/wolf-coin-public/evidence/20261208T102904Z-micro-48f87f06f691.json",
+  "head": "b4682a746cc7cf952dd688b89c564a9993da2e7a",
   "mode": "micro",
   "project_id": "wolf-coin-public",
   "schema": "ttg.cookpit.run-record.v1",
   "signals": [],
-  "started_at": "2026-12-08T10:24:44.641033+00:00",
+  "started_at": "2026-12-08T10:29:04.837217+00:00",
   "status": "PASS"
 }

@@ -3,20 +3,20 @@
     "primary": {
       "branch": "work/wolf-approved-live-frontier-20261208",
       "clean": true,
-      "head": "b0629dda96e4d1bfc75b9a66cdca894308f763f2",
+      "head": "b4682a746cc7cf952dd688b89c564a9993da2e7a",
       "kind": "git",
       "path": ".",
-      "value": "b0629dda96e4d1bfc75b9a66cdca894308f763f2"
+      "value": "b4682a746cc7cf952dd688b89c564a9993da2e7a"
     }
   },
   "bindings_end": {
     "primary": {
       "branch": "work/wolf-approved-live-frontier-20261208",
       "clean": true,
-      "head": "b0629dda96e4d1bfc75b9a66cdca894308f763f2",
+      "head": "b4682a746cc7cf952dd688b89c564a9993da2e7a",
       "kind": "git",
       "path": ".",
-      "value": "b0629dda96e4d1bfc75b9a66cdca894308f763f2"
+      "value": "b4682a746cc7cf952dd688b89c564a9993da2e7a"
     }
   },
   "commands": [
@@ -24,22 +24,22 @@
       "argv": [
         "bash",
         "-lc",
-        "set -euo pipefail; node apps/wolfcoin-desktop/tests/sovereign-core.test.cjs; node apps/wolfcoin-desktop/tests/chat-cog-router.test.cjs; node apps/wolfcoin-desktop/tests/wolf-chat-cog.test.cjs; node apps/wolfcoin-desktop/tests/public-market-extractor.test.cjs; node apps/wolfcoin-desktop/tests/snapshot-readiness.test.cjs; node apps/wolfcoin-ui/tests/wolf-chat.test.cjs; cmp -s apps/wolfcoin-desktop/wolf_snapshot.js apps/wolfcoin-android/app/src/main/assets/wolf_snapshot.js; T=$(mktemp -d); trap 'rm -rf \"$T\"' EXIT; python3 apps/wolfcoin-ui/assemble.py --preview --desktop \"$T/app.html\" --android \"$T/index.html\"; grep -q 'Live Placement Authorization' \"$T/app.html\"; grep -q 'pendingDomain' \"$T/app.html\"; grep -q 'USDT' \"$T/app.html\"; echo WOLF_PUBLIC_CLEAN_CLONE_HEAVY_PASS"
+        "set -euo pipefail; node apps/wolfcoin-desktop/tests/sovereign-core.test.cjs; node apps/wolfcoin-desktop/tests/chat-cog-router.test.cjs; node apps/wolfcoin-desktop/tests/wolf-chat-cog.test.cjs; node apps/wolfcoin-desktop/tests/public-market-extractor.test.cjs; node apps/wolfcoin-desktop/tests/snapshot-readiness.test.cjs; node apps/wolfcoin-desktop/tests/provider-refresh-boundary.test.cjs; node apps/wolfcoin-ui/tests/wolf-chat.test.cjs; cmp -s apps/wolfcoin-desktop/wolf_snapshot.js apps/wolfcoin-android/app/src/main/assets/wolf_snapshot.js; T=$(mktemp -d); trap 'rm -rf \"$T\"' EXIT; python3 apps/wolfcoin-ui/assemble.py --preview --desktop \"$T/app.html\" --android \"$T/index.html\"; grep -q 'Live Placement Authorization' \"$T/app.html\"; grep -q 'pendingDomain' \"$T/app.html\"; grep -q 'USDT' \"$T/app.html\"; echo WOLF_PUBLIC_CLEAN_CLONE_HEAVY_PASS"
       ],
       "exit_code": 0,
       "failure_state": null,
       "gating": true,
       "stderr": "",
-      "stdout": "WOLF_SOVEREIGN_CORE_PASS\nWOLF_CHAT_COG_ROUTER_PASS\nWOLF_CHAT_COG_PASS\nWOLF_PUBLIC_MARKET_DOM_EVIDENCE_REGRESSION_PASS {\"financeAuth\":\"unverified\",\"financeQuote\":264.91,\"bettingCategory\":\"betting\",\"walletAuth\":\"probable_authenticated\",\"balance\":750}\nWOLF_USDT_WALLET_AND_TRADE_CANDIDATE_PASS\nWOLF_COMPACT_WALLET_AND_ANDROID_PARITY_PASS\nWOLF_LATE_VISIBLE_ACCOUNT_PANEL_PASS\nWOLF_TRANSACTION_DOM_EVIDENCE_PASS\nWOLF_SNAPSHOT_READINESS_POLICY_PASS\nWOLF_TRADING_PROVIDER_HANDOFF_PASS\nWOLF_CHAT_WORKSPACE_COMMANDS_PASS\nWOLF_CHAT_READ_ONLY_CONVERSATION_PASS\nWolf-Coin frontend assembled: 1916605 bytes; private runtime False\nWOLF_PUBLIC_CLEAN_CLONE_HEAVY_PASS\n",
+      "stdout": "WOLF_SOVEREIGN_CORE_PASS\nWOLF_CHAT_COG_ROUTER_PASS\nWOLF_CHAT_COG_PASS\nWOLF_PUBLIC_MARKET_DOM_EVIDENCE_REGRESSION_PASS {\"financeAuth\":\"unverified\",\"financeQuote\":264.91,\"bettingCategory\":\"betting\",\"walletAuth\":\"probable_authenticated\",\"balance\":750}\nWOLF_USDT_WALLET_AND_TRADE_CANDIDATE_PASS\nWOLF_COMPACT_WALLET_AND_ANDROID_PARITY_PASS\nWOLF_LATE_VISIBLE_ACCOUNT_PANEL_PASS\nWOLF_TRANSACTION_DOM_EVIDENCE_PASS\nWOLF_SNAPSHOT_READINESS_POLICY_PASS\nWOLF_PROVIDER_REFRESH_DEADLINE_PASS\nWOLF_CHAT_BOUNDED_REFRESH_PASS\nWOLF_TRADING_PROVIDER_HANDOFF_PASS\nWOLF_CHAT_WORKSPACE_COMMANDS_PASS\nWOLF_CHAT_READ_ONLY_CONVERSATION_PASS\nWolf-Coin frontend assembled: 1918038 bytes; private runtime False\nWOLF_PUBLIC_CLEAN_CLONE_HEAVY_PASS\n",
       "timed_out": false
     }
   ],
-  "evidence_path": "/home/kratos/.local/state/ttg-cookpit-wolf-cleanclone-final/projects/wolf-coin-public/evidence/20261208T102445Z-heavy-d9d60538b5d3.json",
-  "head": "b0629dda96e4d1bfc75b9a66cdca894308f763f2",
+  "evidence_path": "/home/kratos/.local/state/ttg-cookpit-wolf-cleanclone-merged/projects/wolf-coin-public/evidence/20261208T102905Z-heavy-48f87f06f691.json",
+  "head": "b4682a746cc7cf952dd688b89c564a9993da2e7a",
   "mode": "heavy",
   "project_id": "wolf-coin-public",
   "schema": "ttg.cookpit.run-record.v1",
   "signals": [],
-  "started_at": "2026-12-08T10:24:45.270349+00:00",
+  "started_at": "2026-12-08T10:29:05.521915+00:00",
   "status": "PASS"
 }
