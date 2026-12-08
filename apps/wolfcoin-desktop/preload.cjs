@@ -2,7 +2,7 @@
 const {contextBridge,ipcRenderer}=require('electron');
 const invoke=(channel,payload)=>ipcRenderer.invoke(channel,payload);
 const api={
- version:'0.9.21-dev',contract:'wolf.browser.v1',
+ version:'0.9.22-dev',contract:'wolf.browser.v1',
  status:()=>invoke('wolf:status'),
  startupStatus:()=>invoke('wolf:startup-status'),
  startupSet:enabled=>invoke('wolf:startup-set',{enabled}),
