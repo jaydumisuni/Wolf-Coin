@@ -986,3 +986,18 @@ Final branding qualification:
 - SRG result SHA-256: affa6e3f34a5cc8a5a4fc03feecf7748fa7ad18e9068d8049e0297db127064fb.
 
 No financial provider action was performed during branding acceptance.
+
+Durable branding handoff:
+
+- master-logo source commit: 913ca1cb35a80834894c0e10c26258a56ea5c90f;
+- branding implementation commit: 5851dcbd066028398aa9a196e23ec5eca1229437;
+- fresh clean-clone public Cookpit micro: PASS;
+- fresh clean-clone public Cookpit heavy: PASS;
+- fresh clone had no owner-held backend present;
+- post-commit full Cookpit micro/heavy: PASS;
+- post-commit SRG: APPROVE, no required actions;
+- promoted KRATOS worktree branding contract: PASS;
+- promoted live Wolf chat avatar SHA-256: b8267935334da2a00e71fd7e52617c1f3a0f9b805d44557e35fcded5fe23875a;
+- promoted XFCE taskbar visually displayed the gold Wolf-Coin icon.
+
+Next acceptance host: ATHENA. Use THETECHGUY Builder for the normal Windows package/install flow and verify the committed ICO on the installed executable, taskbar, Start menu and shortcut. No ad-hoc installer is required.
