@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync(new URL('../ui-template.html','file://'+__filename),'utf8');
 const code=html.split('// WOLF_CHAT_BEGIN')[1].split('// WOLF_CHAT_END')[0];
-const ctx=vm.createContext({});
+const ctx=vm.createContext({setTimeout,clearTimeout});
 vm.runInContext(code,ctx);
 const answer=ctx.wolfChatAnswer;
 (async()=>{
@@ -55,6 +55,23 @@ const answer=ctx.wolfChatAnswer;
  await run(parse('set search engine to bing'),ui);assert.equal(prefs.searchEngine,'bing');
  for(const command of ['open __proto__','open constructor','execute javascript','remove all accounts','open financial report and delete accounts','submit a wager','turn on automation','set search engine to arbitrary'])assert.equal(parse(command),null);
  await assert.rejects(()=>run(parse('turn on notifications'),{...ui,action:async()=>{}}),/not applied/);
+
+ const slowRefresh=await ctx.wolfChatBoundedSync({
+  syncAll:()=>new Promise(()=>{}),
+  snapshot:async()=>({accounts:[{account_id:'slow_trade',session_state:'ACTIVE',latest_financial:{fields:{cash_balance:'0.105'}}}]})
+ },[{id:'slow_trade'}],{timeoutMs:10});
+ assert.equal(slowRefresh.timedOut,true);
+ assert.equal(slowRefresh.results[0].status,'REFRESH_TIMEOUT');
+ assert.equal(slowRefresh.results[0].backend.account_id,'slow_trade',
+  'timeout must retain last-known backend state for responsive chat');
+
+ const fastRefresh=await ctx.wolfChatBoundedSync({
+  syncAll:async accounts=>({results:[{id:accounts[0].id,status:'OBSERVED',opportunities:[]}]}),
+  snapshot:async()=>({accounts:[]})
+ },[{id:'fast_trade'}],{timeoutMs:50});
+ assert.equal(fastRefresh.timedOut,false);
+ assert.equal(fastRefresh.results[0].status,'OBSERVED');
+ console.log('WOLF_CHAT_BOUNDED_REFRESH_PASS');
 
  const handoff=[];
  ctx.state={accounts:[
