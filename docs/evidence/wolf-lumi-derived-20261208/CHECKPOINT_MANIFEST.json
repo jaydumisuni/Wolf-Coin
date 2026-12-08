@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-08",
+  "files": {
+    "holdout-replay.json": {
+      "bytes": 154656,
+      "sha256": "5d4747269e176ee1aad06b89e76979971161325e9033ba2d39d1c3e059f58d3d"
+    },
+    "holdout-result.json": {
+      "bytes": 154656,
+      "sha256": "5d4747269e176ee1aad06b89e76979971161325e9033ba2d39d1c3e059f58d3d"
+    },
+    "holdout.json": {
+      "bytes": 149596,
+      "sha256": "441fee4e4114194594b4255a295f86d2ecec9eefac714820bfda28b7784276b6"
+    },
+    "lumi-lessons.json": {
+      "bytes": 1023,
+      "sha256": "07e7393bd15204b91437690b9a1b31fcbea9381c1ab969af869a2bf9646cb2e2"
+    },
+    "main-replay.json": {
+      "bytes": 159432,
+      "sha256": "cc9ea781f0129e9c6eb4cb4640e2bd7ef7d70bf14a641df2f4611bc7d629efd1"
+    },
+    "main-result.json": {
+      "bytes": 159432,
+      "sha256": "cc9ea781f0129e9c6eb4cb4640e2bd7ef7d70bf14a641df2f4611bc7d629efd1"
+    },
+    "main.json": {
+      "bytes": 204168,
+      "sha256": "4303ac03fc771241468028ec6ad09e75ae252a45c94cae991973304216ebd924"
+    },
+    "srg-review-packet.json": {
+      "bytes": 7386,
+      "sha256": "9b1db3d5306b8f2bdb2a0f1248a09e2e6037208ed5128814c02ea9a56c09d157"
+    },
+    "srg-review-result.json": {
+      "bytes": 126703,
+      "sha256": "03184f88905dee4c8fa52478b3cdc8f113f71778136ea0b3d81606c07e5b77ac"
+    }
+  },
+  "holdout_replay_match": true,
+  "holdout_result_digest": "sha256:30c65427471888b8bfda81e74e9aa9b64a5849a7f693e7d1b26e44cef6b90df6",
+  "main_replay_match": true,
+  "main_result_digest": "sha256:813cd65af18530396857eecb9bd2cdf551456edc1bab64f757fc6c8eca5c2613",
+  "schema": "wolf.lumi-derived-sim-checkpoint.v1",
+  "sensitivity_wins": {
+    "wolf-v5-compact-approved-live": 21
+  },
+  "simulation_generation": "90dddfc5ecbec055d1532ba14aafed743a50ffc1",
+  "srg_verdict": {
+    "confidence": 0.9,
+    "notes": [
+      "External reviewer comments are optional learning inputs, not required gates.",
+      "Model support was not available; Cpl still completed the deterministic permanent-officer formation."
+    ],
+    "reason": "The permanent-officer formation admitted actionable evidence or an explicit required-assurance obligation remains unresolved.",
+    "required_actions": [
+      "Resolve Engineer major finding at None: Implementation changed without changed tests in the same PR.",
+      "Satisfy repository_standard_proof for engineering_standard."
+    ],
+    "verdict": "REQUEST_CHANGES"
+  },
+  "winner": {
+    "authority_violations": 0,
+    "candidate_id": "wolf-v5-compact-approved-live",
+    "eligible": true,
+    "hostile_passed": 107,
+    "hostile_total": 107,
+    "score": 96.0
+  },
+  "wolf_repo_head_before_checkpoint": "387822d"
+}

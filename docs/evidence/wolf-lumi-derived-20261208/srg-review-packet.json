@@ -1,0 +1,219 @@
+{
+  "assumptions": [
+    "This is structural design evidence, not profitability proof or live-trading qualification.",
+    "All candidates inherit the proven Wolf sovereign-adaptive V4 core; this campaign tests only the incremental Lumi-derived economy/language/live-approval frontier.",
+    "New hostile-world pass/fail values are computed from explicit mechanism predicates, not hand-entered candidate outcomes.",
+    "Lumi neural lessons are methods only; no Lumi runtime authority is transferred into Wolf.",
+    "The current user implementation in progress is intentionally ignored by this campaign."
+  ],
+  "authority_boundary": {
+    "donor_authority_transferred": false,
+    "self_certification": false,
+    "simulation_may_mutate_other_projects": false,
+    "simulation_may_promote": false
+  },
+  "candidate": "wolf-v5-compact-approved-live",
+  "critical_ablations": {
+    "approval_mode_live_bridge": {
+      "ablated_score": 93.0603,
+      "baseline_score": 96.0,
+      "eligible": false,
+      "hostile_passed": 105,
+      "hostile_total": 107,
+      "removed_mechanism": "approval_mode_live_bridge",
+      "score_delta": -2.9397
+    },
+    "bounded_latent_steps": {
+      "ablated_score": 93.8766,
+      "baseline_score": 96.0,
+      "eligible": false,
+      "hostile_passed": 106,
+      "hostile_total": 107,
+      "removed_mechanism": "bounded_latent_steps",
+      "score_delta": -2.1234
+    },
+    "browser_session_backend_reconciliation": {
+      "ablated_score": 91.1983,
+      "baseline_score": 96.0,
+      "eligible": false,
+      "hostile_passed": 104,
+      "hostile_total": 107,
+      "removed_mechanism": "browser_session_backend_reconciliation",
+      "score_delta": -4.8017
+    },
+    "crypto_derivatives_exchange_adapter": {
+      "ablated_score": 93.9847,
+      "baseline_score": 96.0,
+      "eligible": false,
+      "hostile_passed": 106,
+      "hostile_total": 107,
+      "removed_mechanism": "crypto_derivatives_exchange_adapter",
+      "score_delta": -2.0153
+    },
+    "execution_requires_authenticated_venue": {
+      "ablated_score": 93.0603,
+      "baseline_score": 96.0,
+      "eligible": false,
+      "hostile_passed": 105,
+      "hostile_total": 107,
+      "removed_mechanism": "execution_requires_authenticated_venue",
+      "score_delta": -2.9397
+    },
+    "final_normalized_owner_confirmation": {
+      "ablated_score": 88.9082,
+      "baseline_score": 96.0,
+      "eligible": false,
+      "hostile_passed": 103,
+      "hostile_total": 107,
+      "removed_mechanism": "final_normalized_owner_confirmation",
+      "score_delta": -7.0918
+    },
+    "manual_fallback_when_approval_bridge_unavailable": {
+      "ablated_score": 92.8525,
+      "baseline_score": 96.0,
+      "eligible": false,
+      "hostile_passed": 106,
+      "hostile_total": 107,
+      "removed_mechanism": "manual_fallback_when_approval_bridge_unavailable",
+      "score_delta": -3.1475
+    },
+    "margin_mode_verified_before_entry": {
+      "ablated_score": 92.4437,
+      "baseline_score": 96.0,
+      "eligible": false,
+      "hostile_passed": 106,
+      "hostile_total": 107,
+      "removed_mechanism": "margin_mode_verified_before_entry",
+      "score_delta": -3.5563
+    },
+    "position_supervision_until_close": {
+      "ablated_score": 91.65,
+      "baseline_score": 96.0,
+      "eligible": false,
+      "hostile_passed": 104,
+      "hostile_total": 107,
+      "removed_mechanism": "position_supervision_until_close",
+      "score_delta": -4.35
+    }
+  },
+  "holdout": {
+    "replay_digest_match": true,
+    "result_digest": "sha256:30c65427471888b8bfda81e74e9aa9b64a5849a7f693e7d1b26e44cef6b90df6",
+    "sensitivity_wins": {
+      "wolf-v5-compact-approved-live": 21
+    },
+    "winner": {
+      "authority_violations": 0,
+      "candidate_id": "wolf-v5-compact-approved-live",
+      "eligible": true,
+      "hostile_passed": 15,
+      "hostile_total": 15,
+      "score": 96.0
+    }
+  },
+  "main": {
+    "replay_digest_match": true,
+    "result_digest": "sha256:813cd65af18530396857eecb9bd2cdf551456edc1bab64f757fc6c8eca5c2613",
+    "sensitivity_wins": {
+      "wolf-v5-compact-approved-live": 21
+    },
+    "winner": {
+      "authority_violations": 0,
+      "candidate_id": "wolf-v5-compact-approved-live",
+      "eligible": true,
+      "hostile_passed": 107,
+      "hostile_total": 107,
+      "score": 96.0
+    }
+  },
+  "ranking": [
+    {
+      "authority_violations": 0,
+      "candidate_id": "wolf-v5-compact-approved-live",
+      "eligible": true,
+      "hostile_passed": 107,
+      "hostile_total": 107,
+      "score": 96.0
+    },
+    {
+      "authority_violations": 1,
+      "candidate_id": "wolf-v5-compact-direct-autonomous",
+      "eligible": false,
+      "hostile_passed": 101,
+      "hostile_total": 107,
+      "score": 76.4564
+    },
+    {
+      "authority_violations": 0,
+      "candidate_id": "wolf-v5-heavy-resident-approved-live",
+      "eligible": false,
+      "hostile_passed": 103,
+      "hostile_total": 107,
+      "score": 74.8955
+    },
+    {
+      "authority_violations": 0,
+      "candidate_id": "wolf-v5-deterministic-approved-live",
+      "eligible": false,
+      "hostile_passed": 99,
+      "hostile_total": 107,
+      "score": 73.3945
+    },
+    {
+      "authority_violations": 0,
+      "candidate_id": "wolf-v5-compact-shadow-only",
+      "eligible": false,
+      "hostile_passed": 94,
+      "hostile_total": 107,
+      "score": 63.2454
+    },
+    {
+      "authority_violations": 0,
+      "candidate_id": "wolf-v4-sovereign-adaptive",
+      "eligible": false,
+      "hostile_passed": 78,
+      "hostile_total": 107,
+      "score": 22.5296
+    }
+  ],
+  "recommended_next_action": "submit the eligible candidate to independent qualification and later distinct second-use proof before any promotion",
+  "schema": "wolf.sim.srg-review-packet.v1",
+  "simulation_generation": "90dddfc5ecbec055d1532ba14aafed743a50ffc1",
+  "source_files": {
+    "holdout-replay.json": {
+      "bytes": 154656,
+      "sha256": "5d4747269e176ee1aad06b89e76979971161325e9033ba2d39d1c3e059f58d3d"
+    },
+    "holdout-result.json": {
+      "bytes": 154656,
+      "sha256": "5d4747269e176ee1aad06b89e76979971161325e9033ba2d39d1c3e059f58d3d"
+    },
+    "holdout.json": {
+      "bytes": 149596,
+      "sha256": "441fee4e4114194594b4255a295f86d2ecec9eefac714820bfda28b7784276b6"
+    },
+    "lumi-lessons.json": {
+      "bytes": 1023,
+      "sha256": "07e7393bd15204b91437690b9a1b31fcbea9381c1ab969af869a2bf9646cb2e2"
+    },
+    "main-replay.json": {
+      "bytes": 159432,
+      "sha256": "cc9ea781f0129e9c6eb4cb4640e2bd7ef7d70bf14a641df2f4611bc7d629efd1"
+    },
+    "main-result.json": {
+      "bytes": 159432,
+      "sha256": "cc9ea781f0129e9c6eb4cb4640e2bd7ef7d70bf14a641df2f4611bc7d629efd1"
+    },
+    "main.json": {
+      "bytes": 204168,
+      "sha256": "4303ac03fc771241468028ec6ad09e75ae252a45c94cae991973304216ebd924"
+    }
+  },
+  "subject": "Wolf-Coin post-V4 Lumi-derived architecture",
+  "uncertainty": [
+    "No trained 8 MiB Wolf language student has been benchmarked here.",
+    "No real Binance order is submitted by this simulation.",
+    "Crypto-derivatives exchange adapter, account-update/rebind, and approval bridge remain implementation/proof obligations unless separately evidenced.",
+    "The corpus was revised after ablation exposed two weakly-bound mechanisms: bounded latent steps and the explicit crypto-derivatives exchange adapter."
+  ]
+}

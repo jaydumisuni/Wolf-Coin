@@ -1,0 +1,16 @@
+{
+  "campaign_1": {
+    "empirical_gates": "training, RAM, Android competence remained open",
+    "hostile_worlds": "30/30 structural worlds",
+    "method": "distillation first; SUP-Bit packed runtime; D-XQT optional; no resident model/GPU/Torch requirement",
+    "role_split": "deterministic state/follow-ups/sequencing/confirmation/currentness; neural paraphrase/fuzzy slots/confidence-defer",
+    "target": "<=16 MiB neural payload; 32/64 MiB fallbacks only if competence requires"
+  },
+  "campaign_2": {
+    "comparison": "16 MiB conventional control; 12 MiB+link and 32 MiB conventional fallbacks",
+    "constraints": "bounded latent steps; structured-tool exit; fallback on link failure; non-residency; optional D-XQT; no Torch-heavy runtime",
+    "rejected": "mandatory HybridRL, resident weights, latent-without-fallback, >16 MiB latent, premature 32 MiB",
+    "results": "42/42 fresh; 42/42 replay; 46/46 holdout; 6/6 campaign; Sergeant PASS",
+    "winner": "8 MiB student + ~0.25 MiB HybridLink (~8.25 MiB)"
+  }
+}
