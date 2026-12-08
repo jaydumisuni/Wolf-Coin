@@ -35,6 +35,13 @@ a{color:#3dbaff;text-decoration:none} a:hover{text-decoration:underline}
 .wolf-chat-message{max-width:88%;padding:9px 11px;border:1px solid #ffffff10;border-radius:13px;font-size:12px;line-height:1.48;white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;background:linear-gradient(145deg,#17223180,#101723a0)}
 .wolf-chat-message.user{align-self:flex-end;background:linear-gradient(145deg,#3952a6,#6244ad);border-color:#9081dc66;color:#fff}
 .wolf-answer-block{display:flex;flex-direction:column;align-items:flex-start;width:100%;min-width:0}
+.wolf-chat-card{width:min(100%,344px);margin:7px 0 3px;padding:11px;border:1px solid rgba(103,141,255,.34);border-radius:14px;background:linear-gradient(145deg,rgba(19,32,51,.92),rgba(16,23,36,.94));box-shadow:inset 0 1px 0 #ffffff0d}
+.wolf-chat-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.wolf-chat-card-head strong{font-size:12px}.wolf-chat-card-state{font-size:10px;color:#b9c9df}
+.wolf-chat-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;font-size:11px}.wolf-chat-card-grid span{color:#91a4bd}.wolf-chat-card-grid b{display:block;color:#e6f1ff;font-size:11px;font-weight:600}
+.wolf-chat-card-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:10px}.wolf-chat-card-actions button{border:1px solid #51647f;background:#152236;color:#dceaff;border-radius:9px;padding:7px 12px;font-weight:600;cursor:pointer}
+.wolf-chat-card-actions button.primary{background:linear-gradient(135deg,#355fd7,#6949bd);border-color:#8076dc;color:#fff}.wolf-chat-card-actions button:disabled{opacity:.5;cursor:default}
+.wolf-chat-card-note{margin-top:8px;color:#93a6bf;font-size:10px;line-height:1.4}.wolf-chat-progress{color:#9db6d4}
+
 .wolf-answer-tools{width:100%}.wolf-answer-actions{display:flex;align-items:center;gap:1px;flex-wrap:wrap;margin:3px 0 4px}
 .wolf-answer-action{display:inline-flex;align-items:center;gap:4px;padding:4px 5px;min-height:26px;font:600 10px/1.1 "Segoe UI",Arial,sans-serif;white-space:nowrap}
 .wolf-answer-action svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -492,8 +499,40 @@ const _wolfOriginalModal=modal;
 modal=function(...args){_wolfOriginalModal(...args);if(window.wolfNative&&state.tab==='browser')window.wolfNative.browserBounds({x:0,y:0,width:0,height:0}).catch(()=>{});};
 
 // WOLF_CHAT_BEGIN
-const wolfChatMessages=[{role:'wolf',text:'I am Wolf. Ask me about my records, or ask me to open a screen, show a report, or change a workspace preference. Try: Open Financial Data.'}];
-let wolfChatBusy=false;
+const wolfChatMessages=[{role:'wolf',text:'I am Wolf. You can say “check bets”, “what bets can we work with?”, “check both accounts”, or ask about balances and pending exposure. I will do the analysis first and only ask for confirmation when a real wager is ready.'}];
+let wolfChatBusy=false,wolfChatBusyLabel='Thinking…',wolfChatLastIntent=null,wolfChatPendingCount=0;
+function wolfChatPlan(message){
+ try{
+  if(window.wolfNative?.chatClassify)return window.wolfNative.chatClassify(message,{lastIntent:wolfChatLastIntent,pendingCount:wolfChatPendingCount,hasBettingAccounts:state.accounts.some(a=>a.type==='Betting'),hasTradingAccounts:state.accounts.some(a=>a.type==='Trading')});
+ }catch{}
+ const q=String(message||'').trim().toLowerCase();
+ if(/\b(?:check|find|scan|what)\b.*\b(?:bets?|wagers?)\b/.test(q))return {intent:'bet_scan',tier:'WARM',route:'fallback',confidence:.8,requiresCurrentness:true};
+ if(/\b(?:balance|wallet|funds)\b/.test(q))return {intent:'balance',tier:'HOT',route:'fallback',confidence:.9};
+ return {intent:'unknown',tier:'COLD',route:'defer',confidence:.2};
+}
+function wolfSportsAccounts(){
+ return state.accounts.filter(a=>a.type==='Betting').map(a=>({id:a.id,name:a.name,url:a.url,type:'Betting',financialCurrency:a.financialCurrency||state.settings.currency}));
+}
+function wolfTradingAccounts(){
+ return state.accounts.filter(a=>a.type==='Trading').map(a=>({id:a.id,name:a.name,url:a.url,type:'Trading',financialCurrency:a.financialCurrency||state.settings.currency}));
+}
+function wolfPendingCards(snapshot){
+ const accounts=new Map((snapshot?.accounts||[]).map(a=>[a.account_id,a]));
+ const caps=new Map((snapshot?.capsules||[]).flatMap(g=>(g.capsules||[]).map(c=>[c.decision_id,{...c,account_id:g.account_id}])));
+ const auths=new Map((snapshot?.authorizations||[]).flatMap(g=>(g.authorizations||[]).map(a=>[a.decision_id,a])));
+ const decisions=(snapshot?.decisions||[]).flatMap(g=>(g.decisions||[]).filter(d=>d.execution_mode==='LIVE'&&d.action_kind==='PLACE_BET'&&['BROWSER_HANDOFF_READY','AUTHORIZED_FOR_PLATFORM_SUBMIT','AWAITING_PLATFORM_RECONCILIATION'].includes(d.status)).map(d=>({...d,account_id:g.account_id})));
+ return decisions.sort((a,b)=>String(b.recorded_at).localeCompare(String(a.recorded_at))).map(d=>{
+  const rec=caps.get(d.decision_id)||{},cap=rec.capsule||{},acct=accounts.get(d.account_id),auth=auths.get(d.decision_id);
+  return {kind:'wager',decisionId:d.decision_id,accountId:d.account_id,capsuleSha256:rec.capsule_sha256||'',
+   account:acct?.display_name||d.account_id,currency:acct?.currency||'ZMW',market:cap.market_id||d.instrument,
+   selection:cap.selection_id||d.action_kind,odds:cap.odds_decimal,stake:d.proposed_amount,
+   probability:cap.estimated_probability,marketProbability:cap.market_probability,expectedValue:cap.expected_value,
+   confidence:cap.confidence,status:d.status,authorizationStatus:auth?.status||null,authorizedAt:auth?.authorized_at||null};
+ });
+}
+function wolfCardState(card){
+ return card.status==='BROWSER_HANDOFF_READY'?'Awaiting Proceed':card.status==='AUTHORIZED_FOR_PLATFORM_SUBMIT'?'Authorized':card.status==='AWAITING_PLATFORM_RECONCILIATION'?'Submitted · verifying':'Pending';
+}
 function wolfChatMobile(){return '<button type="button" class="wolf-chat-mobile" data-action="wolf-chat" title="Talk to Wolf" aria-label="Talk to Wolf">'+img('brand','','')+'<span class="wolf-chat-label">Talk to Wolf</span></button>';}
 function renderWolfChatLauncher(){
  const root=document.querySelector('#wolfChatLauncher');
@@ -584,39 +623,101 @@ function wolfChatWorkspace(){
   }
  };
 }
-function wolfChatIntent(message){
- const q=String(message).trim().toLowerCase();
- if(/^(?:hi|hello|hey)[!?. ]*$/.test(q))return 'greeting';
- if(/^(?:help|what can you do)[!?. ]*$/.test(q))return 'help';
- if(/^(?:what are your capabilities|show (?:your )?capabilities|capabilities|what can wolf do|cog status|iam status)[!?. ]*$/.test(q))return 'capabilities';
- if(/\b(?:history|transactions?|statement|settlement)\b/.test(q))return 'history';
- if(/\b(?:balance|funds|profit|loss|p\/l|wallet)\b/.test(q))return 'balance';
- if(/\b(?:status|accounts?|connected|session|health|sync|cog|capabilit(?:y|ies))\b/.test(q))return 'status';
- return 'unknown';
+function wolfChatIntent(message){return wolfChatPlan(message).intent;}
+function wolfFmtMoney(value,currency='ZMW'){
+ const n=Number(value);if(!Number.isFinite(n))return '—';
+ return (currency==='ZMW'?'K':currency+' ')+n.toFixed(2);
 }
-async function wolfChatAnswer(message,backend){
- const intent=wolfChatIntent(message);
- if(intent==='greeting')return 'Hi. What do you need?';
- if(intent==='help')return 'I can explain my current recorded account status, wallet observations and transaction history. This local conversation uses read-only native backend records. You can also ask me to open any of the nine application screens, show reports, notifications or bookmarks, and adjust supported workspace preferences. My advanced cognition is not yet available.';
- if(intent==='capabilities')return 'My implemented conversation routes: '+Object.keys(WOLF_CHAT_PAGES).filter(x=>!['dashboard','financial data'].includes(x)).join(', ')+'. Dialogs: '+Object.keys(WOLF_CHAT_DIALOGS).join(', ')+'. Workspace writes: sidebar layout, notifications, tab restoration, theme and search engine. Account and transaction records: '+(backend?.request?'native backend interface available':'native backend unavailable')+'. My advanced cognition is not yet available. Other application functions remain available through their own controls; no broader chat capability is claimed.';
- if(intent==='unknown')return 'My advanced cognition is not yet available. Ask about account status, recorded balances or transaction history.';
- if(!backend?.request)return 'Native backend unavailable. I cannot verify account data in this preview.';
- const result=await backend.request('accounts.list',{});
- if(!Array.isArray(result?.accounts))throw Error('Invalid account response');
- const accounts=result.accounts;
- if(!accounts.length)return 'The native backend has no registered accounts.';
- const selected=accounts.slice(0,30);
- const label=a=>String(a.display_name||a.account_id);
- const cap=accounts.length>30?'\nShowing the first 30 accounts.':'';
- if(intent==='status')return selected.map(a=>label(a)+': '+String(a.session_state||'UNKNOWN')+' · '+String(a.freshness||'freshness unknown')+' · '+String(a.observation_count??0)+' observations').join('\n')+cap+'\nMy advanced cognition is not yet available.';
- if(intent==='balance')return selected.map(a=>{const f=a.latest_financial?.fields||{};return label(a)+': '+(f.cash_balance==null?'no recorded balance':String(a.currency||'')+' '+String(f.cash_balance))+(f.realized_pnl==null?' · P/L not recorded':' · reported P/L '+String(f.realized_pnl))+' · '+String(a.freshness||'freshness unknown');}).join('\n')+cap+'\nThese are recorded platform observations, not independently verified settlements.';
- const rows=await Promise.all(selected.map(async a=>{
-  const h=await backend.request('financial.history',{domain:a.domain,account_id:a.account_id,kind:'TRANSACTIONS',limit:20});
-  if(!Array.isArray(h?.entries))throw Error('Invalid history response');
-  const entries=h.entries;
-  return label(a)+': '+(entries.length?entries.map(t=>String(t.occurred_at||'')+' '+String(t.kind||'record')+' '+String(t.status||'unknown')+' '+String(t.amount??'unknown')+' '+String(a.currency||'')).join('\n'):'No transaction records available.')+(h?.next_offset!=null?'\nMore records available in Financial Data.':'');
- }));
- return rows.join('\n\n')+cap+'\nRecorded transactions are not independently verified settlements.';
+function wolfPct(value,digits=1){
+ const n=Number(value);return Number.isFinite(n)?(n*100).toFixed(digits)+'%':'—';
+}
+function wolfChatDecisionText(card){
+ const edge=Number.isFinite(Number(card.probability))&&Number.isFinite(Number(card.marketProbability))?
+  ((Number(card.probability)-Number(card.marketProbability))*100).toFixed(2)+' pp':'—';
+ return card.account+' · '+card.selection+' at '+card.odds+' · stake '+wolfFmtMoney(card.stake,card.currency)+
+  '\\nWolf '+wolfPct(card.probability)+' · EV '+wolfPct(card.expectedValue,2)+' · edge '+edge;
+}
+async function wolfChatSnapshot(backend){return backend?.snapshot?backend.snapshot():null;}
+async function wolfChatCurrentPending(backend){
+ const snap=await wolfChatSnapshot(backend),cards=wolfPendingCards(snap);wolfChatPendingCount=cards.filter(c=>['BROWSER_HANDOFF_READY','AUTHORIZED_FOR_PLATFORM_SUBMIT'].includes(c.status)).length;return {snapshot:snap,cards};
+}
+async function wolfChatAccountSummary(backend){
+ const snap=await wolfChatSnapshot(backend);const rows=(snap?.accounts||[]).filter(a=>a.domain==='sports');
+ return rows.map(a=>{const f=a.latest_financial?.fields||{};return {
+  name:a.display_name||a.account_id,balance:f.cash_balance,pending:f.pending_bets,
+  currency:a.currency||'ZMW',state:a.session_state,freshness:a.freshness
+ }});
+}
+async function wolfChatAnswer(message,backend,plan=wolfChatPlan(message)){
+ const intent=plan.intent;
+ if(intent==='greeting')return {text:'Hi. What do you need?',source:'local'};
+ if(intent==='help')return {text:'Try “check bets”, “what bets can we work with?”, “check trades”, “check both accounts”, “what did Wolf pick?”, “why that bet?”, “show balance”, or “pending exposure”. I route sports and trading separately. A real wager becomes a Proceed / Cancel card only after the decision is frozen.',source:'cog'};
+ if(intent==='capabilities')return {text:'COG is active in chat: HOT for local status and pending state, WARM for current market/account analysis, and COLD only for ambiguity or conflicting evidence. The betting backend—not chat cognition—owns account state, frozen decisions and real-money authorization.',source:'cog'};
+ if(intent==='trade_scan'){
+  const accounts=wolfTradingAccounts();
+  if(!accounts.length)return {text:'No trading accounts are registered.',source:'records'};
+  const sync=backend.syncAll?await backend.syncAll(accounts):null;
+  const results=sync?.results||[];
+  const found=results.reduce((n,r)=>n+(r.opportunities?.filter(x=>x.kind==='trade').length||0),0);
+  const lines=results.map(r=>{const a=accounts.find(x=>x.id===r.id),f=r.backend?.latest_financial?.fields||{};return (a?.name||r.id)+': '+(r.backend?.session_state||'UNKNOWN')+' · balance '+wolfFmtMoney(f.cash_balance,a?.financialCurrency||'ZMW')+' · '+(r.opportunities?.filter(x=>x.kind==='trade').length||0)+' visible trade candidates';});
+  return {text:'Checked the trading accounts because you asked for trading.\n'+lines.join('\n')+'\nVisible trade candidates: '+found+'. Trading stays separate from sportsbook decisions.',source:'cog'};
+ }
+ if(!backend?.request)return {text:'Native backend unavailable. I cannot verify sportsbook state in this preview.',source:'error'};
+
+ if(intent==='pending_bet'||intent==='explain_bet'){
+  const {cards}=await wolfChatCurrentPending(backend);
+  if(!cards.length)return {text:'There is no live sports wager awaiting authorization or reconciliation.',source:'records'};
+  const card=cards[0];
+  const text=intent==='explain_bet'
+   ?'This is the current frozen wager. '+wolfChatDecisionText(card)+'\\nThe score-first forecast and market evidence were frozen before authorization; Proceed can only bind this exact capsule.'
+   :'This is my current frozen live wager.';
+  return {text,source:'decision',cards};
+ }
+
+ if(intent==='proceed'||intent==='cancel'){
+  const {cards}=await wolfChatCurrentPending(backend);
+  const actionable=cards.filter(c=>intent==='proceed'?c.status==='BROWSER_HANDOFF_READY':['BROWSER_HANDOFF_READY','AUTHORIZED_FOR_PLATFORM_SUBMIT'].includes(c.status));
+  if(!actionable.length)return {text:intent==='proceed'?'There is no wager currently waiting for Proceed.':'There is no cancellable live wager.',source:'records',cards};
+  if(actionable.length>1)return {text:'More than one live wager is pending. Use the button on the exact card you want; I will not guess.',source:'decision',cards};
+  const c=actionable[0];
+  if(intent==='proceed')await backend.request('decision.authorize',{domain:'sports',account_id:c.accountId,decision_id:c.decisionId,capsule_sha256:c.capsuleSha256,authorized_at:new Date().toISOString()});
+  else await backend.request('decision.authorization.cancel',{domain:'sports',account_id:c.accountId,decision_id:c.decisionId,capsule_sha256:c.capsuleSha256});
+  const next=await wolfChatCurrentPending(backend);
+  return {text:intent==='proceed'?'Proceed recorded for that exact frozen wager.':'Cancelled before provider submit.',source:'decision',cards:next.cards};
+ }
+
+ if(intent==='bet_scan'){
+  // Existing frozen decisions are surfaced before any new scan so two rapid requests cannot cross-wire authority.
+  let current=await wolfChatCurrentPending(backend);
+  if(current.cards.length)return {text:'I already have a frozen live candidate in progress. I will not create a competing wager until this one is resolved or cancelled.',source:'decision',cards:current.cards};
+  const accounts=wolfSportsAccounts();
+  if(!accounts.length)return {text:'No betting accounts are registered.',source:'records'};
+  const sync=backend.syncAll?await backend.syncAll(accounts):null;
+  const results=sync?.results||[];
+  const found=results.reduce((n,r)=>n+(r.opportunities?.length||0),0);
+  const lines=results.map(r=>{
+   const a=accounts.find(x=>x.id===r.id);const f=r.backend?.latest_financial?.fields||{};
+   return (a?.name||r.id)+': '+(r.backend?.session_state||'UNKNOWN')+' · balance '+wolfFmtMoney(f.cash_balance,a?.financialCurrency||'ZMW')+' · pending '+wolfFmtMoney(f.pending_bets,a?.financialCurrency||'ZMW')+' · '+(r.opportunities?.length||0)+' visible market candidates';
+  });
+  return {text:'Checked the current sportsbook sessions.\\n'+lines.join('\\n')+'\\nVisible markets: '+found+'. I will only produce a Proceed card when score/probability evidence creates a qualified live candidate; I will not invent an edge from odds alone.',source:'cog'};
+ }
+
+ if(intent==='account_compare'){
+  const rows=await wolfChatAccountSummary(backend);
+  return {text:rows.length?rows.map(x=>x.name+': '+wolfFmtMoney(x.balance,x.currency)+' · pending '+wolfFmtMoney(x.pending,x.currency)+' · '+String(x.state||'UNKNOWN')+' · '+String(x.freshness||'').replace('CURRENT_UNVERIFIED','current provider readback')).join('\\n'):'No sports accounts registered.',source:'records'};
+ }
+
+ if(intent==='balance'||intent==='pending'||intent==='status'||intent==='history'){
+  const result=await backend.request('accounts.list',{});
+  if(!Array.isArray(result?.accounts))throw Error('Invalid account response');
+  const accounts=result.accounts.filter(a=>a.domain==='sports');
+  if(!accounts.length)return {text:'The native backend has no registered sports accounts.',source:'records'};
+  if(intent==='status')return {text:accounts.map(a=>(a.display_name||a.account_id)+': '+String(a.session_state||'UNKNOWN')+' · '+String(a.freshness||'freshness unknown')).join('\\n'),source:'records'};
+  if(intent==='balance'||intent==='pending')return {text:accounts.map(a=>{const f=a.latest_financial?.fields||{};return (a.display_name||a.account_id)+': balance '+(f.cash_balance==null?'—':wolfFmtMoney(f.cash_balance,a.currency))+' · pending '+(f.pending_bets==null?'—':wolfFmtMoney(f.pending_bets,a.currency));}).join('\\n'),source:'records'};
+  const rows=await Promise.all(accounts.map(async a=>{const h=await backend.request('financial.history',{domain:a.domain,account_id:a.account_id,kind:'TRANSACTIONS',limit:20});return (a.display_name||a.account_id)+': '+((h.entries||[]).length?(h.entries||[]).map(t=>String(t.occurred_at||'')+' '+String(t.kind||'record')+' '+String(t.status||'unknown')+' '+String(t.amount??'unknown')+' '+String(a.currency||'')).join('\\n'):'No transaction records available.');}));
+  return {text:rows.join('\\n\\n'),source:'records'};
+ }
+ return {text:'I am not confident enough to map that request yet. Try “check bets”, “check trades”, “check both accounts”, “what did Wolf pick?”, or ask about balances/pending exposure.',source:'cog'};
 }
   function wolfAnswerIcon(name){
     const paths={
@@ -633,6 +734,8 @@ async function wolfChatAnswer(message,backend){
 function wolfChatSource(m){
  if(m.source==='records')return ['Native Wolf records','Signed local backend readback; platform observations are not independently verified outcomes.'];
  if(m.source==='workspace')return ['Local Wolf workspace','Existing application action handler and observed workspace state.'];
+ if(m.source==='decision')return ['Wolf decision ledger','Frozen sports decision capsule and authorization state from the local backend.'];
+ if(m.source==='cog')return ['Wolf COG route','Local intent/capability routing; current sportsbook facts remain backend/provider-owned.'];
  if(m.source==='error')return ['Local error state','The requested read or action could not be confirmed.'];
  return ['Local Wolf state','No external source was required.'];
 }
@@ -657,35 +760,98 @@ function wolfAnswerTools(m){
  const more=add('More','more',b=>panel(b,'more',()=>{const save=document.createElement('button');save.type='button';save.className='wolf-answer-action';save.textContent='Save response';save.addEventListener('click',async()=>{if(window.wolfNative?.chatExport){try{const result=await window.wolfNative.chatExport(m.text);if(result?.saved)toast('Response saved');else if(!result?.cancelled)toast('Export unavailable','warn');}catch{toast('Export failed','warn');}return;}exportFile('wolf-response.txt',m.text,'text/plain');});pop.append(save);}));more.setAttribute('aria-expanded','false');
  wrap.append(row,pop);return wrap;
 }
+function wolfChatCardElement(card,message){
+ const el=document.createElement('div');el.className='wolf-chat-card';
+ const edge=Number.isFinite(Number(card.probability))&&Number.isFinite(Number(card.marketProbability))?
+  ((Number(card.probability)-Number(card.marketProbability))*100).toFixed(2)+' pp':'—';
+ el.innerHTML='<div class="wolf-chat-card-head"><strong>Live wager · '+esc(card.account)+'</strong><span class="wolf-chat-card-state">'+esc(wolfCardState(card))+'</span></div>'+
+  '<div class="wolf-chat-card-grid">'+
+  '<div><span>Market</span><b>'+esc(card.market)+'</b></div><div><span>Selection</span><b>'+esc(card.selection)+'</b></div>'+
+  '<div><span>Odds</span><b>'+esc(card.odds??'—')+'</b></div><div><span>Stake</span><b>'+esc(wolfFmtMoney(card.stake,card.currency))+'</b></div>'+
+  '<div><span>Wolf probability</span><b>'+esc(wolfPct(card.probability))+'</b></div><div><span>EV / edge</span><b>'+esc(wolfPct(card.expectedValue,2)+' / '+edge)+'</b></div>'+
+  '</div>';
+ const note=document.createElement('div');note.className='wolf-chat-card-note';
+ note.textContent='Authorization is bound to this exact frozen account, market, selection, odds and stake.';
+ el.append(note);
+ const actions=document.createElement('div');actions.className='wolf-chat-card-actions';
+ const add=(label,kind,primary=false)=>{
+  const b=document.createElement('button');b.type='button';b.textContent=label;if(primary)b.classList.add('primary');
+  b.addEventListener('click',async()=>{
+   if(wolfChatBusy)return;
+   wolfChatBusy=true;wolfChatBusyLabel=kind==='proceed'?'Authorizing exact wager…':'Cancelling wager…';
+   for(const x of actions.querySelectorAll('button'))x.disabled=true;renderWolfChat();
+   try{
+    if(kind==='proceed')await window.wolfBackend.request('decision.authorize',{domain:'sports',account_id:card.accountId,decision_id:card.decisionId,capsule_sha256:card.capsuleSha256,authorized_at:new Date().toISOString()});
+    else await window.wolfBackend.request('decision.authorization.cancel',{domain:'sports',account_id:card.accountId,decision_id:card.decisionId,capsule_sha256:card.capsuleSha256});
+    await window.WolfNativeIntegration?.refresh?.();
+    const next=await wolfChatCurrentPending(window.wolfBackend);
+    message.text=kind==='proceed'?'Proceed recorded for this exact frozen wager.':'Cancelled before provider submit.';
+    message.source='decision';message.cards=next.cards;toast(kind==='proceed'?'Wager authorized':'Wager cancelled');
+   }catch(error){message.text='Action failed: '+String(error);message.source='error';}
+   finally{wolfChatBusy=false;wolfChatBusyLabel='Thinking…';renderWolfChat();}
+  });
+  actions.append(b);
+ };
+ if(card.status==='BROWSER_HANDOFF_READY'){add('Cancel','cancel');add('Proceed','proceed',true);}
+ else if(card.status==='AUTHORIZED_FOR_PLATFORM_SUBMIT')add('Cancel','cancel');
+ if(actions.childElementCount)el.append(actions);
+ return el;
+}
+function wolfChatCards(message){
+ const wrap=document.createElement('div');
+ for(const card of message.cards||[])wrap.append(wolfChatCardElement(card,message));
+ return wrap;
+}
 function renderWolfChat(){
  const log=document.querySelector('#wolf-chat-log');if(!log)return;
  log.replaceChildren();
  for(const [i,m] of wolfChatMessages.entries()){
   const bubble=document.createElement('div');bubble.className='wolf-chat-message '+m.role;bubble.textContent=m.text;
-  if(m.role==='wolf'&&i>0){const block=document.createElement('div');block.className='wolf-answer-block';block.append(bubble,wolfAnswerTools(m));log.append(block);}else log.append(bubble);
+  if(m.role==='wolf'&&i>0){
+   const block=document.createElement('div');block.className='wolf-answer-block';block.append(bubble);
+   if(m.cards?.length)block.append(wolfChatCards(m));
+   block.append(wolfAnswerTools(m));log.append(block);
+  }else log.append(bubble);
  }
- if(wolfChatBusy){const wait=document.createElement('p');wait.className='wolf-chat-caption';wait.textContent='Thinking…';log.append(wait);}
+ if(wolfChatBusy){const wait=document.createElement('p');wait.className='wolf-chat-caption wolf-chat-progress';wait.textContent=wolfChatBusyLabel;log.append(wait);}
  log.scrollTop=log.scrollHeight;
  const send=document.querySelector('#wolf-chat-send');if(send)send.disabled=wolfChatBusy;
  const clear=document.querySelector('#wolf-chat-clear');if(clear)clear.disabled=wolfChatBusy;
 }
 function openWolfChat(){
  const root=document.querySelector('#modalRoot');
- root.innerHTML='<section class="wolf-chat-panel" role="dialog" aria-label="Talk to Wolf"><header class="wolf-chat-head">'+img('brand','wolf-chat-avatar','')+'<div class="wolf-chat-title"><strong>Wolf</strong><small>Local conversation · advanced cognition pending</small></div><button type="button" id="wolf-chat-clear" title="Clear conversation" aria-label="Clear conversation">'+icon('trash','sm')+'</button><button type="button" data-action="close-modal" title="Close" aria-label="Close">'+icon('close','sm')+'</button></header><div id="wolf-chat-log" class="wolf-chat-log" role="log" aria-live="polite" aria-label="Wolf conversation"></div><form id="wolf-chat-form" class="wolf-chat-form"><textarea name="message" maxlength="1200" rows="1" required aria-label="Message Wolf" placeholder="Ask Wolf…"></textarea><button id="wolf-chat-send" type="submit">Send</button></form></section>';
- document.querySelector('#wolf-chat-clear').addEventListener('click',()=>{if(wolfChatBusy)return;wolfChatMessages.splice(1);renderWolfChat();});
+ root.innerHTML='<section class="wolf-chat-panel" role="dialog" aria-label="Talk to Wolf"><header class="wolf-chat-head">'+img('brand','wolf-chat-avatar','')+'<div class="wolf-chat-title"><strong>Wolf</strong><small>Local COG · HOT / WARM / COLD</small></div><button type="button" id="wolf-chat-clear" title="Clear conversation" aria-label="Clear conversation">'+icon('trash','sm')+'</button><button type="button" data-action="close-modal" title="Close" aria-label="Close">'+icon('close','sm')+'</button></header><div id="wolf-chat-log" class="wolf-chat-log" role="log" aria-live="polite" aria-label="Wolf conversation"></div><form id="wolf-chat-form" class="wolf-chat-form"><textarea name="message" maxlength="1200" rows="1" required aria-label="Message Wolf" placeholder="Ask Wolf…"></textarea><button id="wolf-chat-send" type="submit">Send</button></form></section>';
+ document.querySelector('#wolf-chat-clear').addEventListener('click',()=>{if(wolfChatBusy)return;wolfChatMessages.splice(1);wolfChatLastIntent=null;renderWolfChat();});
  const composer=document.querySelector('#wolf-chat-form textarea');
  composer.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();composer.form.requestSubmit();}});
  renderWolfChat();
+ queueMicrotask(async()=>{
+  try{
+   const {cards}=await wolfChatCurrentPending(window.wolfBackend);
+   const actionable=cards.filter(c=>['BROWSER_HANDOFF_READY','AUTHORIZED_FOR_PLATFORM_SUBMIT'].includes(c.status));
+   if(actionable.length&&!wolfChatMessages.some(m=>(m.cards||[]).some(c=>c.decisionId===actionable[0].decisionId))){
+    wolfChatMessages.push({role:'wolf',text:actionable.length===1?'A live sports wager is waiting for your authorization.':'Live sports wagers are waiting for authorization.',source:'decision',cards:actionable});
+    renderWolfChat();
+   }
+  }catch{}
+ });
  if(window.wolfNative&&state.tab==='browser')queueMicrotask(syncNativeBrowser);
  if(!matchMedia('(max-width:600px)').matches)composer.focus();
 }
 async function submitWolfChat(form){
  const message=String(new FormData(form).get('message')||'').trim().slice(0,1200);
  if(!message||wolfChatBusy)return;
- wolfChatMessages.push({role:'user',text:message});form.reset();wolfChatBusy=true;renderWolfChat();
- try{const command=wolfChatCommand(message),intent=wolfChatIntent(message);const text=command?await wolfChatRunCommand(command,wolfChatWorkspace()):await wolfChatAnswer(message,window.wolfBackend);const source=command?'workspace':(['status','balance','history'].includes(intent)&&window.wolfBackend?.request&&!text.startsWith('Native backend unavailable')?'records':'local');wolfChatMessages.push({role:'wolf',text,source});}
- catch{wolfChatMessages.push({role:'wolf',text:'I could not complete that request. Check the current workspace and try again.',source:'error'});}
- finally{wolfChatBusy=false;if(wolfChatMessages.length>61)wolfChatMessages.splice(1,wolfChatMessages.length-61);renderWolfChat();}
+ const command=wolfChatCommand(message),plan=command?null:wolfChatPlan(message);
+ wolfChatMessages.push({role:'user',text:message});form.reset();wolfChatBusy=true;
+ wolfChatBusyLabel=plan?.intent==='bet_scan'?'Checking current bets…':plan?.intent==='trade_scan'?'Checking trading…':plan?.intent==='account_compare'?'Comparing sportsbook accounts…':'Thinking…';
+ renderWolfChat();
+ try{
+  const answer=command?{text:await wolfChatRunCommand(command,wolfChatWorkspace()),source:'workspace'}:await wolfChatAnswer(message,window.wolfBackend,plan);
+  const normalized=typeof answer==='string'?{text:answer,source:'local'}:answer;
+  wolfChatMessages.push({role:'wolf',text:String(normalized.text||''),source:normalized.source||'local',cards:normalized.cards||[]});
+  if(plan?.intent&&plan.intent!=='unknown')wolfChatLastIntent=plan.intent;
+ }catch(error){wolfChatMessages.push({role:'wolf',text:'I could not complete that request. '+String(error?.message||error),source:'error'});}
+ finally{wolfChatBusy=false;wolfChatBusyLabel='Thinking…';if(wolfChatMessages.length>61)wolfChatMessages.splice(1,wolfChatMessages.length-61);renderWolfChat();}
 }
 // WOLF_CHAT_END
 
