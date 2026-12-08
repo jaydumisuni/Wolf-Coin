@@ -9,6 +9,7 @@ function hasAny(q,parts){return parts.some(x=>q.includes(x))}
 function route(message,context={}){
  const q=normalize(message);
  const pendingCount=Math.max(0,Number(context.pendingCount)||0);
+ const pendingDomain=['sports','trading'].includes(context.pendingDomain)?context.pendingDomain:'general';
  const betting=!!context.hasBettingAccounts,trading=!!context.hasTradingAccounts;
  if(!q)return {intent:'empty',domain:'general',tier:'HOT',confidence:1,reason:'EMPTY'};
  if(/^(?:hi|hello|hey|yo|sup)$/.test(q))
@@ -16,13 +17,13 @@ function route(message,context={}){
  if(/^(?:help|what can you do|capabilities|what can wolf do)$/.test(q))
   return {intent:'help',domain:'general',tier:'HOT',confidence:1,reason:'HELP'};
  if(/^(?:proceed|go ahead|do it|continue|authorize|authorise|approve|approve it|sign|sign it)$/.test(q))
-  return {intent:'proceed',domain:'sports',tier:'HOT',confidence:pendingCount===1?1:.72,reason:'PENDING_ACTION'};
+  return {intent:'proceed',domain:pendingDomain,tier:'HOT',confidence:pendingCount===1&&pendingDomain!=='general'?1:.72,reason:'PENDING_ACTION'};
  if(/^(?:cancel|cancel it|stop|stop it|dont|don't|do not proceed|leave it)$/.test(q))
-  return {intent:'cancel',domain:'sports',tier:'HOT',confidence:pendingCount===1?1:.72,reason:'PENDING_ACTION'};
- if(/^(?:why|why that|why this|explain|explain that|why this bet|why that bet)$/.test(q))
-  return {intent:'explain_bet',domain:'sports',tier:'HOT',confidence:pendingCount?1:.7,reason:'CONVERSATION_REFERENT'};
- if(/\b(?:what did wolf pick|current bet|pending bet|pending decision|show (?:the )?bet|what are we betting)\b/.test(q))
-  return {intent:'pending_bet',domain:'sports',tier:'HOT',confidence:1,reason:'PENDING_DECISION'};
+  return {intent:'cancel',domain:pendingDomain,tier:'HOT',confidence:pendingCount===1&&pendingDomain!=='general'?1:.72,reason:'PENDING_ACTION'};
+ if(/^(?:why|why that|why this|explain|explain that|why this bet|why that bet|why this trade|why that trade)$/.test(q))
+  return {intent:'explain_bet',domain:pendingDomain,tier:'HOT',confidence:pendingCount?1:.7,reason:'CONVERSATION_REFERENT'};
+ if(/\b(?:what did wolf pick|current bet|pending bet|current trade|pending trade|pending decision|show (?:the )?(?:bet|trade)|what are we betting|what are we trading)\b/.test(q))
+  return {intent:'pending_bet',domain:pendingDomain,tier:'HOT',confidence:1,reason:'PENDING_DECISION'};
  if(/\b(?:both accounts|compare accounts|compare books|compare sportsbooks|which account|which book|betpawa.*betway|betway.*betpawa|other account|other book)\b/.test(q))
   return {intent:'account_compare',domain:'sports',tier:'HOT',confidence:.99,reason:'ACCOUNT_COMPARE'};
  if(context.lastIntent==='bet_scan'&&/^(?:and|what about)\s+(?:betway|betpawa|the other one|the other account|the other book)\??$/.test(q))

@@ -11,7 +11,7 @@ const state={accounts:[
  {id:'restore',url:'https://example.invalid/account',type:'Other',status:'paused'},
  {id:'manual',url:'https://example.invalid/account',type:'Other',status:'paused'},
 ],monitorPausedIds:{manual:true},settings:{autosync:true,enableAutomation:true,background:true,syncInterval:'15'}};
-const ctx=vm.createContext({state,window:{wolfNative:{},wolfBackend:{syncAll:async accounts=>{calls.push(['all',accounts.map(a=>a.id)]);return {results:[]}}},WolfNativeIntegration:{refresh:async()=>{}}},document:{hidden:false},setInterval:(f)=>{tick=f;return 1},clearInterval:()=>{},getActiveBrowser:()=>({accountId:'restore'}),getAccount:id=>state.accounts.find(a=>a.id===id),syncNativeAccount:async id=>calls.push(['one',id]),logEvent:()=>{},console});
+const ctx=vm.createContext({state,cached:{history:[]},window:{wolfNative:{},wolfBackend:{syncAll:async accounts=>{calls.push(['all',accounts.map(a=>a.id)]);return {results:[]}}},WolfNativeIntegration:{refresh:async()=>{}}},document:{hidden:false},setInterval:(f)=>{tick=f;return 1},clearInterval:()=>{},getActiveBrowser:()=>({accountId:'restore'}),getAccount:id=>state.accounts.find(a=>a.id===id),syncNativeAccount:async id=>calls.push(['one',id]),logEvent:()=>{},console});
 vm.runInContext(ui.slice(ui.indexOf('function updateAccount('),ui.indexOf('async function refresh(')),ctx);
 for(const id of ['restore','manual'])vm.runInContext('updateAccount('+JSON.stringify({account_id:id,domain:'sports',display_name:'Fixture',currency:'ZMW',session_state:'PAUSED',freshness:'STALE_LAST_KNOWN'})+')',ctx);
 assert.equal(state.accounts[0].status,'unverified');

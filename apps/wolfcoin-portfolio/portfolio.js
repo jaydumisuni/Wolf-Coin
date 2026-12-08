@@ -80,14 +80,14 @@ function ingest(state,account,snapshot){
    };
  }
  const currency=snapshot.candidates?.balance?.currency;
- if(currency&&/^[A-Z]{3}$/.test(currency))account.financialCurrency=currency;
+ if(currency&&/^[A-Z][A-Z0-9]{2,9}$/.test(currency))account.financialCurrency=currency;
  const observations=Array.isArray(snapshot.opportunities)?snapshot.opportunities:[];
  for(const obs of observations.slice(0,30)){
    const market=clean(obs.market),selection=clean(obs.selection);
    const kind=obs.kind==='trade'?'trade':obs.kind==='bet'?'bet':null;
    const side=obs.side==='sell'?'sell':obs.side==='buy'?'buy':kind==='bet'?'back':null;
    const quote=Number(obs.quote),currency=String(obs.currency||'').toUpperCase();
-   if(!market||!selection||!kind||!side||!Number.isFinite(quote)||quote<=0||quote>1e12||!/^[A-Z]{3}$/.test(currency))continue;
+   if(!market||!selection||!kind||!side||!Number.isFinite(quote)||quote<=0||quote>1e12||!/^[A-Z][A-Z0-9]{2,9}$/.test(currency))continue;
    const evidenceId='obs-'+account.id+'-'+key(market)+'-'+key(selection)+'-'+side+'-'+at;
    if(p.observations.some(x=>x.id===evidenceId))continue;
    p.observations.unshift({id:evidenceId,accountId:account.id,market,selection,kind,side,quote,currency,

@@ -1,0 +1,68 @@
+{
+  "campaignDigest": "1de5aefeef9659a52c490fb2d0b535892fedcda7486214a15b89ec9702b8eef9",
+  "council": {
+    "accepted_for_rebrief": true,
+    "anomalies": [],
+    "duplicate_packets": 0,
+    "evidence_packets": 3,
+    "material_disagreement": false,
+    "milestone_id": "CLOSE",
+    "questions": [],
+    "unresolved_assurance": []
+  },
+  "failures": [],
+  "heads": {
+    "tenfold": "120c071438f07ee9e669414855a2d27bebb0a411",
+    "wolf": "fc356093d3fe279891fd9c12aa9d7965409020a2"
+  },
+  "profile": {
+    "applicable_methods": [
+      "OM-001"
+    ],
+    "profile_digest": "d73f8a14eb92334f8f31536f72965c5f0bc368ed3dfd54ee5f88587315ed2ba1",
+    "profile_id": "PM-ECO-PROGRESS-001",
+    "profile_path": "docs/project-methods/PM-ECO-PROGRESS-001.md",
+    "project_id": "eco-progress",
+    "revision": "0.1.1"
+  },
+  "results": {
+    "asset-code": {
+      "max_length": 10,
+      "ok": true,
+      "required_pattern": "[A-Z][A-Z0-9]{2,9}",
+      "target_examples": [
+        "USD",
+        "ZMW",
+        "USDT",
+        "BTC"
+      ],
+      "three_letter_only": []
+    },
+    "auth-freshness": {
+      "ok": true,
+      "receipt_checks_expiry": true,
+      "receipt_rechecks_current_observation": true,
+      "required_behavior": [
+        "effect attempt must reject expired authorization",
+        "effect attempt must reject if current provider observation/session no longer matches authorized observation",
+        "terminal non-effect receipt may cancel/consume without platform effect"
+      ],
+      "stores_expiry": true
+    },
+    "derivative-capsule": {
+      "ok": true,
+      "place_trade_uses_sports_builder": false,
+      "required_contract": [
+        "separate buildTradingDecisionCapsule",
+        "freeze side, mark/entry price, leverage, margin mode, costs/funding, liquidation distance, proposed amount, evidence hash",
+        "deterministic ACT only when provider state ready, unknowns/conflicts empty, leverage and liquidation guards satisfied, expected value explicitly positive after costs",
+        "no reinterpretation of asset price as decimal odds"
+      ],
+      "sports_builder_uses_implied_probability": true,
+      "trade_quote_is_price": true
+    }
+  },
+  "schema": "ttg.tenfold.wolf-derivatives-gap/1",
+  "sourceBinding": "804b6df11995da3119b19dba89d4d0ada0e420cb74ba6dac0edb0188ec0a96c3",
+  "status": "PASS"
+}

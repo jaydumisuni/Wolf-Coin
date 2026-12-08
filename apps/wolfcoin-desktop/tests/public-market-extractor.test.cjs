@@ -139,6 +139,27 @@ const arbitrary=inspect({url:'https://wallet.example.invalid/',title:'Public',
 assert.equal(arbitrary.candidates.balance,null);
 const android=fs.readFileSync(path.join(__dirname,'..','..','wolfcoin-android','app','src','main','assets','wolf_snapshot.js'),'utf8');
 assert.equal(android,source,'Android and desktop observer source diverged');
+
+const cryptoOpportunity=element({dataset:{
+ wolfMarket:'1000PEPEUSDT',wolfSelection:'Sell',wolfQuote:'0.00365',
+ wolfKind:'trade',wolfSide:'sell',wolfCurrency:'USDT'
+}});
+const cryptoWallet=inspect({
+ url:'https://www.binance.bh/en/futures/1000PEPEUSDT',title:'Binance Futures',
+ body:'My Account\nUSDT 0.105\nDeposit\nWithdraw\nStatement',
+ buttons:[element({text:'Deposit'}),element({text:'Withdraw'}),element({text:'Statement'})],
+ opportunities:[cryptoOpportunity]
+});
+assert.equal(cryptoWallet.auth,'probable_authenticated');
+assert.equal(cryptoWallet.candidates.balance.value,0.105);
+assert.equal(cryptoWallet.candidates.balance.currency,'USDT');
+assert.equal(cryptoWallet.opportunities.length,1);
+assert.equal(cryptoWallet.opportunities[0].kind,'trade');
+assert.equal(cryptoWallet.opportunities[0].side,'sell');
+assert.equal(cryptoWallet.opportunities[0].currency,'USDT');
+assert.equal(cryptoWallet.opportunities[0].quote,0.00365);
+console.log('WOLF_USDT_WALLET_AND_TRADE_CANDIDATE_PASS');
+
 console.log('WOLF_COMPACT_WALLET_AND_ANDROID_PARITY_PASS');
 
 const latePanel=element({text:'My Account\nSample Account\nK3.50\nDeposit\nWithdraw\nStatement'});
