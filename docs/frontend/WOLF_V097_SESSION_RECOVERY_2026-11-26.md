@@ -877,3 +877,48 @@ Installed ATHENA acceptance:
 - no provider wager was submitted during chat acceptance.
 
 Contribution: update + correction + completion + verification. Update existing documentation.
+
+## 2026-12-08 — installed Proceed / Cancel acceptance
+
+Contribution: correction + verification. Update existing documentation.
+
+Source freeze: b03f19b (`fix(wolf): retain authorized chat wager card`). Desktop identity: 0.9.23-dev.
+
+Builder-qualified Windows artifact:
+- setup SHA-256: c3c9996856c42e476b25f188f4016a32df945845cdba97c400ad7d7ac3dad2f4
+- installed EXE SHA-256: b76c7c33d9458cce32a23b02a992be17a8dbdb5c89e5a8e2d9d2c9546fe2b146
+- installed ASAR SHA-256: 3044b4d3e99e5678d554a7a94196f722e9ecfd98c848b7bd19dadbcf4ccd530a
+- Builder runtime smoke: PASS
+- installer left the real Wolf database byte-for-byte unchanged
+
+Real-account negative acceptance:
+- the installed chat card for live_manutd_leipzig_20261208_home was visible with Cancel / Proceed;
+- clicking the real installed Proceed button was rejected with AppConflict;
+- inspection proved the frozen decision/capsule observation was older than the latest provider observation;
+- stale-capsule authorization protection therefore behaved correctly;
+- the stale decision was cancelled before provider submit;
+- real transactions remained 0 and no authorization was recorded;
+- betPawa Open Bets was stuck on its provider REFRESH PAGE recovery surface and ATHENA later timed out even to Google, so a truthful fresh pending readback was unavailable.
+
+Installed isolated-profile positive acceptance:
+- launched the installed 0.9.23 binary with WOLF_TEST_MODE, WOLF_TEST_USER_DATA and WOLF_BACKEND_STATE_DIR;
+- check bets -> bet_scan / sports / WARM;
+- what bets can we work with? -> bet_scan / sports / WARM;
+- check trades -> trade_scan / trading / WARM;
+- sign it -> proceed / sports / HOT;
+- proceed -> proceed / sports / HOT;
+- actual installed Proceed button changed the decision to AUTHORIZED_FOR_PLATFORM_SUBMIT;
+- authorization became ACTIVE and was bound to the exact capsule, observation and K1 stake;
+- transactions stayed 0;
+- the test exposed a renderer defect where the authorized card disappeared;
+- after b03f19b, the card remains visible as Authorized with only Cancel;
+- actual installed Cancel changed the decision and authorization to CANCELLED, removed the card and kept transactions at 0.
+
+Post-cleanup real ledger:
+- registered accounts: betPawa, betway and the existing trading account only;
+- no fixture account remains;
+- live transactions: 0;
+- live authorizations: none;
+- stale Man United decision: CANCELLED / USER_CANCELLED_BEFORE_SUBMIT.
+
+Typed financial authorization through the composer was not claimed as executed because the final tool attempt was blocked by the environment safety layer. The classifier route for sign it / proceed is proven, and the actual button authorization path is proven end-to-end in the installed isolated profile.
