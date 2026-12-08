@@ -6,7 +6,7 @@
         "argv": [
           "bash",
           "-lc",
-          "set -euo pipefail; node apps/wolfcoin-desktop/tests/sovereign-core.test.cjs; node apps/wolfcoin-desktop/tests/chat-cog-router.test.cjs; node apps/wolfcoin-desktop/tests/wolf-chat-cog.test.cjs; node apps/wolfcoin-desktop/tests/public-market-extractor.test.cjs; node apps/wolfcoin-desktop/tests/snapshot-readiness.test.cjs; node apps/wolfcoin-desktop/tests/provider-refresh-boundary.test.cjs; node apps/wolfcoin-ui/tests/wolf-chat.test.cjs; cmp -s apps/wolfcoin-desktop/wolf_snapshot.js apps/wolfcoin-android/app/src/main/assets/wolf_snapshot.js; T=$(mktemp -d); trap 'rm -rf \"$T\"' EXIT; python3 apps/wolfcoin-ui/assemble.py --preview --desktop \"$T/app.html\" --android \"$T/index.html\"; grep -q 'Live Placement Authorization' \"$T/app.html\"; grep -q 'pendingDomain' \"$T/app.html\"; grep -q 'USDT' \"$T/app.html\"; echo WOLF_PUBLIC_CLEAN_CLONE_HEAVY_PASS"
+          "set -euo pipefail; node apps/wolfcoin-desktop/tests/sovereign-core.test.cjs; node apps/wolfcoin-desktop/tests/chat-cog-router.test.cjs; node apps/wolfcoin-desktop/tests/wolf-chat-cog.test.cjs; node apps/wolfcoin-desktop/tests/public-market-extractor.test.cjs; node apps/wolfcoin-desktop/tests/snapshot-readiness.test.cjs; node apps/wolfcoin-desktop/tests/provider-refresh-boundary.test.cjs; node apps/wolfcoin-desktop/tests/branding-contract.test.cjs; node apps/wolfcoin-ui/tests/wolf-chat.test.cjs; cmp -s apps/wolfcoin-desktop/wolf_snapshot.js apps/wolfcoin-android/app/src/main/assets/wolf_snapshot.js; T=$(mktemp -d); trap 'rm -rf \"$T\"' EXIT; python3 apps/wolfcoin-ui/assemble.py --preview --desktop \"$T/app.html\" --android \"$T/index.html\"; grep -q 'Live Placement Authorization' \"$T/app.html\"; grep -q 'pendingDomain' \"$T/app.html\"; grep -q 'USDT' \"$T/app.html\"; echo WOLF_PUBLIC_CLEAN_CLONE_HEAVY_PASS"
         ],
         "gating": true
       }
@@ -49,6 +49,13 @@
         "argv": [
           "node",
           "apps/wolfcoin-desktop/tests/provider-refresh-boundary.test.cjs"
+        ],
+        "gating": true
+      },
+      {
+        "argv": [
+          "node",
+          "apps/wolfcoin-desktop/tests/branding-contract.test.cjs"
         ],
         "gating": true
       }

@@ -32,7 +32,8 @@
       "backend_integration.cjs",
       "backend-runtime/**/*",
       "backend_ui.js",
-      "wolf_chat_cog.cjs"
+      "wolf_chat_cog.cjs",
+      "assets/**/*"
     ],
     "asar": true,
     "win": {
@@ -47,14 +48,21 @@
             "**/*"
           ]
         }
-      ]
+      ],
+      "icon": "assets/wolf-coin.ico"
     },
     "linux": {
       "target": [
         "AppImage",
         "deb"
       ],
-      "category": "Finance"
+      "category": "Finance",
+      "icon": "assets/wolf-coin-256.png",
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "Wolf-Coin"
+        }
+      }
     },
     "nsis": {
       "oneClick": false,

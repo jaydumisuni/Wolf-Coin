@@ -1,7 +1,9 @@
 'use strict';
 /* Wolf Browser desktop host; controls are not filtered by platform category. */
-const {app,BrowserWindow,WebContentsView,ipcMain,session,shell,dialog,safeStorage}=require('electron');
+const {app,BrowserWindow,WebContentsView,ipcMain,session,shell,dialog,safeStorage,nativeImage}=require('electron');
 const path=require('node:path');
+const APP_ICON_PATH=path.join(__dirname,'assets','wolf-coin-256.png');
+const APP_ICON=nativeImage.createFromPath(APP_ICON_PATH);
 const crypto=require('node:crypto');
 const {URL,fileURLToPath}=require('node:url');
 const fs=require('node:fs');
@@ -360,12 +362,16 @@ async function testFlow(){
  }else throw Error('Unknown test stage');
  setTimeout(()=>app.quit(),150);
 }
+app.setName('Wolf-Coin');
+if(process.platform==='win32')app.setAppUserModelId('com.thetechguy.wolfcoin');
 app.whenReady().then(async()=>{
+ if(APP_ICON.isEmpty())throw Error('Wolf-Coin app icon failed to load');
  await startAppBackend();
- mainWindow=new BrowserWindow({width:1540,height:1024,minWidth:720,minHeight:500,autoHideMenuBar:true,
+ mainWindow=new BrowserWindow({width:1540,height:1024,minWidth:720,minHeight:500,autoHideMenuBar:true,icon:APP_ICON,
   frame:process.platform==='darwin',backgroundColor:'#071320',resizable:true,
   show:!BACKGROUND_QA,focusable:!BACKGROUND_QA,skipTaskbar:BACKGROUND_QA,
   webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,backgroundThrottling:false}});
+ mainWindow.setIcon(APP_ICON);
  setupIPC();setupBackendIPC();const html=path.join(__dirname,'app.html');
  mainWindow.webContents.on('will-navigate',(event,url)=>{try{const u=new URL(url);if(u.protocol!=='file:'||path.resolve(fileURLToPath(u))!==html)event.preventDefault();}catch{event.preventDefault();}});
  mainWindow.webContents.setWindowOpenHandler(()=>({action:'deny'}));

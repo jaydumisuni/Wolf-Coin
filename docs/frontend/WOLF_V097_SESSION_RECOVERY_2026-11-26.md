@@ -922,3 +922,67 @@ Post-cleanup real ledger:
 - stale Man United decision: CANCELLED / USER_CANCELLED_BEFORE_SUBMIT.
 
 Typed financial authorization through the composer was not claimed as executed because the final tool attempt was blocked by the environment safety layer. The classifier route for sign it / proceed is proven, and the actual button authorization path is proven end-to-end in the installed isolated profile.
+
+## 2026-12-08 — KRATOS master branding / taskbar / chat-logo acceptance
+
+Contribution: update + correction + verification. Update existing documentation.
+
+Master brand source recovered from repository commit e90a71d (`Add Wolf Coin master logo PNG`):
+
+- `assets/branding/wolf-coin.png`
+- 1254 × 1254 RGB PNG
+- SHA-256: `9a102d6c6f25ef5e4ec536dda4cc47817dd4932fc550385267c784dbe4d6f611`
+
+The same Wolf artwork is now the branding authority across the tested surfaces:
+
+- sidebar / chat-entry brand image uses a 512 × 512 derivative of the master artwork through the UI `brand` asset;
+- Wolf chat header avatar uses that same embedded 512 derivative;
+- Android `res/drawable/wolf_brand.png` is byte-identical to the same 512 UI derivative;
+- desktop runtime/taskbar uses a 256 × 256 RGBA derivative of the same master artwork;
+- Windows packaging uses a seven-size ICO derivative (16, 24, 32, 48, 64, 128, 256) from the same master artwork;
+- Linux packaging declares the 256 PNG and `StartupWMClass=Wolf-Coin`;
+- desktop build files include `assets/**/*`;
+- Windows AppUserModelID remains `com.thetechguy.wolfcoin`.
+
+Focused source proof:
+
+- `WOLF_MASTER_BRANDING_CONTRACT_PASS`
+- master identity, UI derivative, embedded brand and Android derivative hash contracts passed;
+- assembled preview `brand` payload matched the committed 512 UI derivative exactly;
+- package icon configuration and app/window identity assertions passed.
+
+KRATOS runtime acceptance used the already-present Electron 37.2.6 cache; no Electron/runtime download and no throwaway installer build was made.
+
+The cached development Electron sandbox helper was not root/SUID configured, so the local preview was launched with Electron's `--no-sandbox` test flag only. Wolf product source did not disable its renderer sandbox and no product sandbox policy was changed.
+
+Visual/runtime acceptance on KRATOS XFCE/X11:
+
+- live window title: `Wolf-Coin · Intelligent Browser`;
+- live WM_CLASS: `wolf-coin`, `Wolf-Coin`;
+- a raw Electron dev launch showed the generic Electron/Chromium panel icon, exposing the missing packaged desktop-entry mapping;
+- after applying the product Linux icon + StartupWMClass contract and simulating that desktop entry, XFCE's live task button displayed the gold Wolf-Coin icon;
+- the live sidebar displayed the new gold Wolf-Coin logo;
+- renderer DOM invocation of `.brand[data-action="wolf-chat"]` opened the real Wolf chat panel;
+- live DOM readback: chat panel present, title `Wolf`, avatar source `data:image/png;base64,...`;
+- renderer-only screenshot visually confirmed the gold Wolf logo in the Wolf chat header.
+
+The temporary KRATOS desktop entry and remote-debugging port were test transport only and are not part of product source.
+
+ATHENA follow-up remains intentionally separate: run the normal THETECHGUY Builder Windows package/install acceptance and visually verify installed EXE/taskbar/Start-menu/shortcut identity from the committed ICO. Do not create an ad-hoc installer outside Builder.
+
+Final branding qualification:
+
+- public Cookpit micro: PASS;
+- public Cookpit heavy: PASS;
+- full/private-backend-bound Cookpit micro: PASS;
+- full/private-backend-bound Cookpit heavy: PASS;
+- full candidate-content authority before commit: 9e853ff8cef305494556365e1a7a48d872a2a3c2ac5642bfaa792fd3a6762336;
+- owner-backend authority remained unchanged: c7e4097888750f4f14088d2b8665150d494054595131cbb45bbdf8308eb0420f;
+- SRG authority: 555c3ecf0e26e5fc99ad7a1f2b7d7c5c418c37df;
+- SRG verdict: APPROVE;
+- THETECHGUY Engineering Standard: PASS;
+- SRG required actions: none;
+- SRG major/blocker findings: zero;
+- SRG result SHA-256: affa6e3f34a5cc8a5a4fc03feecf7748fa7ad18e9068d8049e0297db127064fb.
+
+No financial provider action was performed during branding acceptance.
