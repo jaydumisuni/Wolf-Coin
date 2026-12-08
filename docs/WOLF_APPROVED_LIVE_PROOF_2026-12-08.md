@@ -279,3 +279,38 @@ No margin mode was changed on a real provider.
 No provider result is claimed merely because the local authorization/handoff path passed.
 
 Physical real-provider submission and reconciliation remain acceptance of an actual user-authorized decision, not an engineering gap.
+
+## Final pushed-commit and clean-clone confirmation
+
+The source/evidence commit was pushed as:
+
+b0629dda96e4d1bfc75b9a66cdca894308f763f2
+fix(wolf): close final supervised-live frontier gaps
+
+Post-commit private/full Cookpit ran against that clean Git head.
+
+Post-commit candidate-content authority:
+
+43cadac6959566c2126d4c4b23aa74f2180b7f5492526626f268903886fe79d3
+
+Post-commit owner-backend authority:
+
+c7e4097888750f4f14088d2b8665150d494054595131cbb45bbdf8308eb0420f
+
+Post-commit Cookpit micro: PASS.
+
+Post-commit Cookpit heavy: PASS.
+
+Post-commit SRG: APPROVE with no required actions and engineering standard PASS.
+
+A separate fresh Git clone of b0629dd was then created with no owner-held desktop or Android backend present.
+
+The repository-local integrations/cookpit-wolf.json profile ran inside that clean clone.
+
+Clean-clone Cookpit micro: PASS.
+
+Clean-clone Cookpit heavy: PASS.
+
+The clean clone was Git-clean during both lanes and bound to b0629dda96e4d1bfc75b9a66cdca894308f763f2.
+
+This directly proves that Wolf's public verification profile does not accidentally depend on private backend bytes.
