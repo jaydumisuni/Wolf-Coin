@@ -20,7 +20,7 @@
     if(found)return found;
     const url=new URL(account.url||snapshot?.url);
     const currency=String(account.financialCurrency||account.currency||snapshot?.candidates?.balance?.currency||state.settings.currency||'USD').toUpperCase();
-    if(!/^[A-Z]{3}$/.test(currency))throw Error('Account currency is missing');
+    if(!/^[A-Z][A-Z0-9]{2,9}$/.test(currency))throw Error('Account currency is missing');
     await nativeRequest('account.register',{
       ...d,platform_id:'website_'+url.hostname.toLowerCase().replace(/[^a-z0-9_]/g,'_').slice(0,58),
       currency,display_name:String(account.name||account.id).slice(0,80)

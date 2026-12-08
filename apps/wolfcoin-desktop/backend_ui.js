@@ -218,18 +218,18 @@ function shadowTrials(){
    html((viable?'Viable':'Not viable')+' · '+state+score)+'</strong></div>';
  }).join('');
 }
-function liveWagerAuthorizations(){
+function livePlacementAuthorizations(){
  const accounts=new Map((cached?.accounts||[]).map(a=>[a.account_id,a]));
  const caps=new Map((cached?.capsules||[]).flatMap(g=>(g.capsules||[]).map(c=>[c.decision_id,c])));
  const auths=new Map((cached?.authorizations||[]).flatMap(g=>(g.authorizations||[]).map(a=>[a.decision_id,a])));
  const rows=(cached?.decisions||[]).flatMap(g=>(g.decisions||[]).filter(d=>
-   d.execution_mode==='LIVE'&&d.action_kind==='PLACE_BET'&&
+   d.execution_mode==='LIVE'&&['PLACE_BET','PLACE_TRADE'].includes(d.action_kind)&&
    ['BROWSER_HANDOFF_READY','AUTHORIZED_FOR_PLATFORM_SUBMIT','AWAITING_PLATFORM_RECONCILIATION'].includes(d.status)
- ).map(d=>({...d,account_id:g.account_id})));
- if(!rows.length)return '<div class="notice">No live sports wager is awaiting authorization.</div>';
+ ).map(d=>({...d,account_id:g.account_id,domain:g.domain})));
+ if(!rows.length)return '<div class="notice">No live placement is awaiting authorization.</div>';
  return rows.slice().sort((a,b)=>String(b.recorded_at).localeCompare(String(a.recorded_at))).slice(0,8).map(d=>{
    const capRec=caps.get(d.decision_id)||{},cap=capRec.capsule||{},acct=accounts.get(d.account_id),auth=auths.get(d.decision_id);
-   const currency=acct?.currency||'ZMW';
+   const currency=acct?.currency||'ZMW',trade=d.action_kind==='PLACE_TRADE';
    const wolfP=cap.estimated_probability!=null?(Number(cap.estimated_probability)*100).toFixed(1)+'%':'—';
    const ev=cap.expected_value!=null?(Number(cap.expected_value)*100).toFixed(2)+'%':'—';
    const state=d.status==='BROWSER_HANDOFF_READY'?'Awaiting Proceed':
@@ -244,9 +244,11 @@ function liveWagerAuthorizations(){
        '<button class="btn" data-action="live-cancel" data-account="'+html(d.account_id)+'" data-decision="'+html(d.decision_id)+'" data-capsule="'+html(capRec.capsule_sha256||'')+'">Cancel</button></div>';
    }
    const authNote=auth?.status==='ACTIVE'?' · Proceed '+new Date(auth.authorized_at).toLocaleTimeString():'';
-   return '<div class="mini-stat live-wager-auth-row"><span><b>'+html(cap.market_id||d.instrument)+'</b><br><small>'+
-     html((acct?.display_name||d.account_id)+' · '+(cap.selection_id||d.action_kind)+
-     ' · odds '+(cap.odds_decimal||'—')+' · stake '+fmt(d.proposed_amount,currency))+
+   const detail=trade
+     ?'Side '+(cap.side||cap.selection_id||'—')+' · entry '+(cap.entry_price||'—')+' · '+(cap.leverage||'—')+'× · '+(cap.margin_mode||'margin —')+' · notional '+fmt(d.proposed_amount,currency)
+     :(cap.selection_id||d.action_kind)+' · odds '+(cap.odds_decimal||'—')+' · stake '+fmt(d.proposed_amount,currency);
+   return '<div class="mini-stat live-placement-auth-row"><span><b>'+html(cap.market_id||d.instrument)+'</b><br><small>'+
+     html((acct?.display_name||d.account_id)+' · '+detail)+
      '<br>'+html('Wolf p '+wolfP+' · EV '+ev+' · '+state+authNote)+'</small>'+actions+
      '</span><strong>'+html(state)+'</strong></div>';
  }).join('');
@@ -311,9 +313,9 @@ overview=function(){
       '<button class="linklike" data-action="go" data-tab="activity">View All →</button>')+
     panel('Backend Financial Snapshot','wallet',
       '<div class="panel-body">'+currencySummary()+nativeHealth()+'</div>')+
-    panel('Live Wager Authorization','lock','<div class="panel-body">'+
-      liveWagerAuthorizations()+
-      '<div class="notice">Proceed authorizes only the exact frozen sports wager shown above. If account, market, selection, odds, stake or provider evidence changes, Wolf must reassess before a new Proceed.</div></div>')+
+    panel('Live Placement Authorization','lock','<div class="panel-body">'+
+      livePlacementAuthorizations()+
+      '<div class="notice">Proceed authorizes only the exact frozen placement shown above. If account, market, side/selection, price/odds, leverage, margin, amount or provider evidence changes, Wolf must reassess before a new Proceed.</div></div>')+
     panel('Shadow Trials · Viability & Execution','eye','<div class="panel-body">'+
       shadowTrials()+'<div class="notice">Both registered accounts are monitored from the start. One event is scored once for learning; execution venue is chosen independently from the account with the usable quote/state.</div>'+
       executionReadiness()+'</div>')+
@@ -430,26 +432,26 @@ document.addEventListener('click',async e=>{
  e.preventDefault();e.stopImmediatePropagation();
  const accountId=button.dataset.account,decisionId=button.dataset.decision,capsuleSha256=button.dataset.capsule;
  const account=(cached?.accounts||[]).find(a=>a.account_id===accountId);
- if(!account||account.domain!=='sports'||!decisionId||!capsuleSha256){
-   toast('Live wager authorization data is incomplete','warn');return;
+ if(!account||!['sports','trading'].includes(account.domain)||!decisionId||!capsuleSha256){
+   toast('Live placement authorization data is incomplete','warn');return;
  }
  try{
    if(button.dataset.action==='live-proceed'){
      const result=await back.request('decision.authorize',{
-       domain:'sports',account_id:accountId,decision_id:decisionId,
+       domain:account.domain,account_id:accountId,decision_id:decisionId,
        capsule_sha256:capsuleSha256,authorized_at:new Date().toISOString()
      });
      await refresh();
-     toast('Proceed authorized '+(account.display_name||accountId)+' · exact frozen wager');
+     toast('Proceed authorized '+(account.display_name||accountId)+' · exact frozen placement');
      return result;
    }
    const result=await back.request('decision.authorization.cancel',{
-     domain:'sports',account_id:accountId,decision_id:decisionId,capsule_sha256:capsuleSha256
+     domain:account.domain,account_id:accountId,decision_id:decisionId,capsule_sha256:capsuleSha256
    });
    await refresh();
-   toast('Live wager cancelled before provider submit');
+   toast('Live placement cancelled before provider submit');
    return result;
- }catch(error){toast('Live wager authorization: '+String(error),'warn')}
+ }catch(error){toast('Live placement authorization: '+String(error),'warn')}
 },true);
 document.addEventListener('click',e=>{
  if(!e.target.closest('[data-action=backend-refresh]'))return;

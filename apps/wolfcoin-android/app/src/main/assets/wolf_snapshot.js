@@ -6,13 +6,19 @@
  const signout=[...document.querySelectorAll('a,button')].some(e=>e.getClientRects().length>0&&/^(?:log\s*out|sign\s*out)$/i.test((e.innerText||e.getAttribute('aria-label')||'').trim()));
  // A public "Create a portfolio" link is NOT evidence of a logged-in account.
  const signin=[...document.querySelectorAll('a,button')].some(e=>e.getClientRects().length>0&&/^(?:sign\s*in|log\s*in|login)$/i.test((e.innerText||e.getAttribute('aria-label')||'').trim()));
+ const textMoneyCodes=new Set(('ZMW USD EUR GBP CAD AUD JPY ZAR BWP NAD MWK TZS KES UGX CDF NGN GHS XOF XAF EGP MAD MZN AOA ETB RWF INR CNY HKD SGD NZD BRL MXN CHF SEK NOK DKK PLN AED SAR TRY PKR BDT KRW THB MYR IDR PHP USDT USDC BTC ETH').split(' '));
+ const normalizeCurrency=raw=>{
+  const code=String(raw||'').toUpperCase();
+  if(code==='$'||code==='USD')return 'USD';
+  if(['K','ZK','ZMW'].includes(code))return 'ZMW';
+  return textMoneyCodes.has(code)?code:null;
+ };
  const parseCurrencyAmount=value=>{
-  const m=String(value||'').trim().match(/^(ZMW|K|ZK|USD|EUR|GBP)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)$/i);
+  const m=String(value||'').trim().match(/^(\$|K|ZK|[A-Z][A-Z0-9]{2,9})\s*([0-9][0-9,]*(?:\.[0-9]{1,8})?)$/i);
   if(!m)return null;
-  const number=Number(m[2].replaceAll(',',''));
-  if(!Number.isFinite(number)||number<0||number>1e12)return null;
-  const code=m[1].toUpperCase();
-  return {value:number,currency:['K','ZK','ZMW'].includes(code)?'ZMW':code};
+  const number=Number(m[2].replaceAll(',','')),currency=normalizeCurrency(m[1]);
+  if(!currency||!Number.isFinite(number)||number<0||number>1e12)return null;
+  return {value:number,currency};
  };
  const compactWalletAmounts=[...document.querySelectorAll('a,button')]
   .filter(e=>e.getClientRects().length>0&&/^(?:account|wallet|balance)$/i.test(String(e.getAttribute('aria-label')||'').trim()))
@@ -72,11 +78,9 @@
   // Use only a standalone currency amount before the transaction controls.
   const cut=accountPanel.findIndex(x=>/^(?:deposit|withdraw(?:al)?|statement|transaction history|account history)\b/i.test(x));
   if(cut<0&&!structuredPanel)return null;
-  const values=accountPanel.slice(0,cut<0?accountPanel.length:cut).map(x=>x.match(/^(ZMW|K|ZK|USD|EUR|GBP)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)$/i)).filter(Boolean);
+  const values=accountPanel.slice(0,cut<0?accountPanel.length:cut).map(parseCurrencyAmount).filter(Boolean);
   if(values.length!==1)return null;
-  const m=values[0],value=Number(m[2].replaceAll(',',''));
-  if(!Number.isFinite(value)||value<0||value>1e12)return null;
-  const code=m[1].toUpperCase(),currency=['K','ZK','ZMW'].includes(code)?'ZMW':code;
+  const {value,currency}=values[0];
   return {value,currency,source:'authenticated account panel',label:'balance',verification:'candidate_only',confidence:'heuristic'};
  }
  function candidate(type){
@@ -85,9 +89,10 @@
   for(let i=0;i<sections.length;i++){
    const s=sections[i];if(!regex.test(s))continue;
    const combined=(s+' '+(sections[i+1]||'')).slice(0,150);
-   const m=combined.match(/(?:ZMW|K|ZK|USD|\$)\s*([+-]?[0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
-   if(!m)continue;const n=Number(m[1].replaceAll(',',''));if(!Number.isFinite(n)||Math.abs(n)>1e12)continue;
-   found.push({value:n,currency:/USD|\$/i.test(combined)?'USD':'ZMW',source:s.slice(0,100),label:type,verification:'candidate_only',confidence:'heuristic'});
+   const m=combined.match(/(\$|K|ZK|[A-Z][A-Z0-9]{2,9})\s*([+-]?[0-9][0-9,]*(?:\.[0-9]{1,8})?)/i);
+   if(!m)continue;const n=Number(m[2].replaceAll(',','')),currency=normalizeCurrency(m[1]);
+   if(!currency||!Number.isFinite(n)||Math.abs(n)>1e12)continue;
+   found.push({value:n,currency,source:s.slice(0,100),label:type,verification:'candidate_only',confidence:'heuristic'});
   }
   if(found.length===1)return found[0];
   if(found.length===0&&type==='balance')return accountPanelBalance()||compactWalletBalance();
@@ -123,12 +128,11 @@
   const nodes=[...document.querySelectorAll(selector)].slice(0,500);
   const out=[],seen=new Set();
   const parseMoney=text=>{
-   const m=String(text||'').match(/\b(ZMW|K|ZK|USD|EUR|GBP)\s*([+-]?[0-9][0-9,]*(?:\.[0-9]{1,2})?)\b/i);
+   const m=String(text||'').match(/\b(K|ZK|[A-Z][A-Z0-9]{2,9})\s*([+-]?[0-9][0-9,]*(?:\.[0-9]{1,8})?)\b/i);
    if(!m)return null;
-   const value=Number(m[2].replaceAll(',',''));
-   if(!Number.isFinite(value)||Math.abs(value)>1e12)return null;
-   const code=m[1].toUpperCase();
-   return {value,currency:['K','ZK','ZMW'].includes(code)?'ZMW':code};
+   const value=Number(m[2].replaceAll(',','')),currency=normalizeCurrency(m[1]);
+   if(!currency||!Number.isFinite(value)||Math.abs(value)>1e12)return null;
+   return {value,currency};
   };
   const labeledMoney=(lines,re)=>{
    for(let i=0;i<lines.length;i++){
@@ -213,7 +217,7 @@
    const quote=Number(raw.quote),currency=String(raw.currency||balanceCurrency||'').toUpperCase();
    const kind=raw.kind==='trade'?'trade':'bet',side=raw.side==='buy'?'buy':raw.side==='sell'?'sell':'back';
    if(!market||!selection||market===selection||!Number.isFinite(quote)||quote<=0||
-      kind==='bet'&&(quote<1.01||quote>1000)||!/^[A-Z]{3}$/.test(currency))return;
+      kind==='bet'&&(quote<1.01||quote>1000)||!/^[A-Z][A-Z0-9]{2,9}$/.test(currency))return;
    const key=[market.toLowerCase(),selection.toLowerCase(),kind,side,currency].join('|');
    if(used.has(key))return;
    used.add(key);
@@ -271,7 +275,7 @@
    if(!Number.isFinite(value)||value<=0||value>1e12)return quotes;
    const instrumentAt=all.toUpperCase().indexOf(instrument);
    const context=instrumentAt>=0?all.slice(instrumentAt,instrumentAt+650):all.slice(0,3500);
-   const currency=context.match(/\b(?:USD|CAD|AUD|EUR|GBP|ZMW|JPY)\b/i)?.[0]?.toUpperCase()||
+   const currency=(context.match(/\b[A-Z][A-Z0-9]{2,9}\b/ig)||[]).map(normalizeCurrency).find(Boolean)||
      (/^(?:USD|CAD|AUD|EUR|GBP|ZMW)\s/i.test(m[2])?m[2].trim().toUpperCase():null);
    const visible=(m[2].trim()+m[3]).replace(/\s+/g,'');
    if(!currency||!context.replace(/\s+/g,'').includes(visible)&&!context.includes(m[3]))return quotes;

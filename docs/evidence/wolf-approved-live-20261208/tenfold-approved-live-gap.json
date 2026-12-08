@@ -1,0 +1,91 @@
+{
+  "campaignDigest": "4ee34b0429ff2aa40b6a11c0d3fe8d5589c4239e5c0d751107189496b6dad30f",
+  "council": {
+    "accepted_for_rebrief": true,
+    "anomalies": [],
+    "duplicate_packets": 0,
+    "evidence_packets": 3,
+    "material_disagreement": false,
+    "milestone_id": "CLOSE",
+    "questions": [],
+    "unresolved_assurance": []
+  },
+  "failures": [],
+  "frontier": {
+    "blocked": [],
+    "prepare_only": [],
+    "ready": [
+      "ACCOUNT_REBIND",
+      "PROOF_PLAN",
+      "TRADING_APPROVAL"
+    ]
+  },
+  "heads": {
+    "tenfold": "120c071438f07ee9e669414855a2d27bebb0a411",
+    "wolf": "fc356093d3fe279891fd9c12aa9d7965409020a2"
+  },
+  "profile": {
+    "applicable_methods": [
+      "OM-001"
+    ],
+    "profile_digest": "d73f8a14eb92334f8f31536f72965c5f0bc368ed3dfd54ee5f88587315ed2ba1",
+    "profile_id": "PM-ECO-PROGRESS-001",
+    "profile_path": "docs/project-methods/PM-ECO-PROGRESS-001.md",
+    "project_id": "eco-progress",
+    "revision": "0.1.1"
+  },
+  "results": {
+    "account-rebind": {
+      "ensure_returns_existing": false,
+      "has_account_update": true,
+      "ok": true,
+      "register_conflict": true,
+      "required_behavior": [
+        "update display_name/platform_id/currency in place",
+        "preserve account_id/session/observations/transactions/decisions",
+        "audit metadata update",
+        "integration reconciles existing backend record with UI/source metadata"
+      ],
+      "required_files": [
+        "apps/wolfcoin-desktop/backend-runtime/wolf_app/store.py",
+        "apps/wolfcoin-desktop/backend_integration.cjs",
+        "apps/wolfcoin-desktop/preload.cjs",
+        "apps/wolfcoin-desktop/main.cjs"
+      ]
+    },
+    "proof-plan": {
+      "existing_backend_integration": true,
+      "existing_live_auth": true,
+      "existing_shadow": true,
+      "ok": true,
+      "regression_keep": [
+        "live-proceed-authorization.e2e.cjs",
+        "backend-integration.e2e.cjs",
+        "shadow-decision.e2e.cjs",
+        "two-account-live-ledger.e2e.cjs"
+      ],
+      "required_tests": [
+        "account-metadata-update.e2e.cjs",
+        "trading-proceed-authorization.e2e.cjs"
+      ],
+      "srg_expectation": "implementation and changed tests in same source branch"
+    },
+    "trading-approval": {
+      "action_sports_only": false,
+      "authorize_sports_only": false,
+      "close_position_present": true,
+      "ok": true,
+      "place_trade_present": true,
+      "receipt_sports_branch": false,
+      "required_behavior": [
+        "PLACE_TRADE LIVE requires active Proceed authorization before submitted/rejected receipt",
+        "CLOSE_POSITION remains executable recovery/exit path without new spend approval",
+        "authorization remains capsule/observation/amount/freshness/expiry bound",
+        "authorization consumption remains one-shot"
+      ]
+    }
+  },
+  "schema": "ttg.tenfold.wolf-approved-live-gap/1",
+  "sourceBinding": "804b6df11995da3119b19dba89d4d0ada0e420cb74ba6dac0edb0188ec0a96c3",
+  "status": "PASS"
+}

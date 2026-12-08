@@ -118,6 +118,101 @@ function analyzeMarket(input){
     postDecisionCorrelatedExposure:round(correlatedExposure+proposedAmount)}
  };
 }
+function analyzeTrade(input){
+ noSecrets(input);
+ const entryPrice=positive(input.entryPrice,'entry price');
+ const estimatedProbability=probability(input.estimatedProbability,'estimated probability');
+ const targetMoveFraction=positive(input.targetMoveFraction,'target move fraction');
+ const stopMoveFraction=positive(input.stopMoveFraction,'stop move fraction');
+ const feeFraction=nonnegative(input.feeFraction??0,'fee fraction');
+ const fundingCostFraction=nonnegative(input.fundingCostFraction??0,'funding cost fraction');
+ const slippageFraction=nonnegative(input.slippageFraction??0,'slippage fraction');
+ const leverage=positive(input.leverage,'leverage');
+ const maxLeverage=positive(input.maxLeverage,'max leverage');
+ const marginMode=String(input.marginMode||'').toUpperCase();
+ if(!['ISOLATED','CROSS'].includes(marginMode))throw Error('invalid margin mode');
+ const marginVerified=input.marginVerified===true;
+ const liquidationDistanceFraction=nonnegative(input.liquidationDistanceFraction,'liquidation distance fraction');
+ const minLiquidationDistanceFraction=nonnegative(input.minLiquidationDistanceFraction??0,'minimum liquidation distance fraction');
+ const walletBalance=nonnegative(input.walletBalance??0,'wallet balance');
+ const openExposure=nonnegative(input.openExposure??0,'open exposure');
+ const proposedAmount=positive(input.proposedAmount,'proposed amount');
+ const marginAmount=nonnegative(input.marginAmount??0,'margin amount');
+ const capitalSource=String(input.capitalSource||'WALLET').toUpperCase();
+ if(!['WALLET','PROMO_VOUCHER','OTHER_DECLARED'].includes(capitalSource))throw Error('invalid capital source');
+ const side=String(input.side||'').toUpperCase();
+ if(!['BUY','SELL'].includes(side))throw Error('invalid trade side');
+ const unknowns=Array.isArray(input.unknowns)?input.unknowns.map(String):[];
+ const conflicts=Array.isArray(input.conflicts)?input.conflicts.map(String):[];
+ const totalCostFraction=feeFraction+fundingCostFraction+slippageFraction;
+ const expectedValue=estimatedProbability*targetMoveFraction-
+   (1-estimatedProbability)*stopMoveFraction-totalCostFraction;
+ const reasonCodes=[];
+ if(unknowns.length)reasonCodes.push('UNRESOLVED_UNKNOWNS');
+ if(conflicts.length)reasonCodes.push('EVIDENCE_CONFLICT');
+ if(!marginVerified)reasonCodes.push('MARGIN_MODE_UNVERIFIED');
+ if(leverage>maxLeverage+1e-12)reasonCodes.push('LEVERAGE_POLICY_EXCEEDED');
+ if(liquidationDistanceFraction+1e-12<minLiquidationDistanceFraction)
+   reasonCodes.push('LIQUIDATION_DISTANCE_BELOW_MINIMUM');
+ if(!(marginAmount>0))reasonCodes.push('MARGIN_AMOUNT_NOT_POSITIVE');
+ if(!(expectedValue>0))reasonCodes.push('NO_POSITIVE_EXPECTED_VALUE');
+ if(input.providerState&&String(input.providerState)!=='READY')reasonCodes.push('PROVIDER_NOT_READY');
+ const cognition=routeCognition({unknowns,conflicts,resources:input.resources||{}});
+ return {
+  entryPrice:round(entryPrice),side,estimatedProbability:round(estimatedProbability),
+  targetMoveFraction:round(targetMoveFraction),stopMoveFraction:round(stopMoveFraction),
+  feeFraction:round(feeFraction),fundingCostFraction:round(fundingCostFraction),
+  slippageFraction:round(slippageFraction),totalCostFraction:round(totalCostFraction),
+  expectedValue:round(expectedValue),expectedValueAmount:round(expectedValue*proposedAmount),
+  leverage:round(leverage),maxLeverage:round(maxLeverage),marginMode,marginVerified,
+  liquidationDistanceFraction:round(liquidationDistanceFraction),
+  minLiquidationDistanceFraction:round(minLiquidationDistanceFraction),
+  walletBalance:round(walletBalance),openExposure:round(openExposure),
+  proposedAmount:round(proposedAmount),marginAmount:round(marginAmount),capitalSource,
+  unknowns,conflicts,reasonCodes,
+  recommendation:reasonCodes.length?'ABSTAIN':'ACT',
+  cognitionTier:cognition.tier,cognitionReason:cognition.reason,
+  modelRequired:false,modelAvailable:!!input.resources?.modelAvailable
+ };
+}
+function buildTradingDecisionCapsule(input){
+ noSecrets(input);
+ const required=['decisionId','observationId','instrument','marketId','side','entryPrice',
+  'estimatedProbability','targetMoveFraction','stopMoveFraction','leverage','maxLeverage',
+  'marginMode','marginVerified','liquidationDistanceFraction','minLiquidationDistanceFraction',
+  'walletBalance','openExposure','proposedAmount','marginAmount','capitalSource',
+  'strategyGeneration','evidenceSha256'];
+ for(const key of required)if(input[key]===undefined||input[key]===null||input[key]==='')
+  throw Error('missing '+key);
+ if(!/^[0-9a-f]{64}$/.test(String(input.evidenceSha256)))throw Error('evidence SHA-256 required');
+ const analysis=analyzeTrade(input);
+ const capsule={
+  schema:'wolf.trade.capsule.v1',decisionId:String(input.decisionId),
+  observationId:String(input.observationId),instrument:String(input.instrument),
+  marketId:String(input.marketId),selectionId:analysis.side,side:analysis.side,
+  entryPrice:analysis.entryPrice,estimatedProbability:analysis.estimatedProbability,
+  targetMoveFraction:analysis.targetMoveFraction,stopMoveFraction:analysis.stopMoveFraction,
+  feeFraction:analysis.feeFraction,fundingCostFraction:analysis.fundingCostFraction,
+  slippageFraction:analysis.slippageFraction,totalCostFraction:analysis.totalCostFraction,
+  expectedValue:analysis.expectedValue,expectedValueAmount:analysis.expectedValueAmount,
+  confidence:round(probability(input.confidence??input.estimatedProbability,'confidence')),
+  leverage:analysis.leverage,maxLeverage:analysis.maxLeverage,
+  marginMode:analysis.marginMode,marginVerified:analysis.marginVerified,
+  liquidationDistanceFraction:analysis.liquidationDistanceFraction,
+  minLiquidationDistanceFraction:analysis.minLiquidationDistanceFraction,
+  walletBalance:analysis.walletBalance,openExposure:analysis.openExposure,
+  proposedAmount:analysis.proposedAmount,marginAmount:analysis.marginAmount,
+  capitalSource:analysis.capitalSource,unknowns:analysis.unknowns,conflicts:analysis.conflicts,
+  falsifiers:Array.isArray(input.falsifiers)?input.falsifiers.map(String):[],
+  reasonCodes:analysis.reasonCodes,recommendation:analysis.recommendation,
+  cognitionTier:analysis.cognitionTier,cognitionReason:analysis.cognitionReason,
+  modelRequired:false,strategyGeneration:Number(input.strategyGeneration),
+  evidenceSha256:String(input.evidenceSha256)
+ };
+ if(!Number.isInteger(capsule.strategyGeneration)||capsule.strategyGeneration<0)
+   throw Error('invalid strategy generation');
+ return {...capsule,capsuleSha256:sha256(capsule)};
+}
 function brierScore(p,y){
  p=probability(p);if(y!==0&&y!==1)throw Error('observed outcome must be 0 or 1');
  return round((p-y)**2,15);
@@ -224,7 +319,7 @@ function qualifyLesson({holdout,counterfactual,regime,secondUse}){
 }
 
 module.exports={
- canonical,sha256,impliedProbability,marketNormalize,routeCognition,analyzeMarket,
- brierScore,logLoss,scoreForecast,counterfactual,buildDecisionCapsule,qualifyLesson,
+ canonical,sha256,impliedProbability,marketNormalize,routeCognition,analyzeMarket,analyzeTrade,
+ brierScore,logLoss,scoreForecast,counterfactual,buildDecisionCapsule,buildTradingDecisionCapsule,qualifyLesson,
  diagnoseEvidence,reduceCandidateSpace,detectDrift
 };

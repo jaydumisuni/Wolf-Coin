@@ -473,7 +473,7 @@ const BASE_EVENTS=[
 {id:2,type:'Trades',title:'Trade closed – Profit',detail:'TradeFlow · K95.00',amount:95,time:'6 min ago',icon:'chart'},
 {id:3,type:'Bets',title:'Bet settled – Lost',detail:'SportMax · K20.00',amount:-20,time:'14 min ago',icon:'chart'},
 {id:4,type:'System',title:'Account sync',detail:'All platforms updated',amount:null,time:'18 min ago',icon:'refresh'}];
-const CURRENCIES=[['ZMW','Zambian Kwacha'],['USD','US Dollar'],['EUR','Euro'],['GBP','British Pound'],['ZAR','South African Rand'],['BWP','Botswana Pula'],['NAD','Namibian Dollar'],['MWK','Malawian Kwacha'],['TZS','Tanzanian Shilling'],['KES','Kenyan Shilling'],['UGX','Ugandan Shilling'],['CDF','Congolese Franc'],['NGN','Nigerian Naira'],['GHS','Ghanaian Cedi'],['XOF','West African CFA'],['XAF','Central African CFA'],['EGP','Egyptian Pound'],['MAD','Moroccan Dirham'],['MZN','Mozambican Metical'],['AOA','Angolan Kwanza'],['ETB','Ethiopian Birr'],['RWF','Rwandan Franc'],['INR','Indian Rupee'],['CNY','Chinese Yuan'],['JPY','Japanese Yen'],['HKD','Hong Kong Dollar'],['SGD','Singapore Dollar'],['AUD','Australian Dollar'],['NZD','New Zealand Dollar'],['CAD','Canadian Dollar'],['BRL','Brazilian Real'],['MXN','Mexican Peso'],['CHF','Swiss Franc'],['SEK','Swedish Krona'],['NOK','Norwegian Krone'],['DKK','Danish Krone'],['PLN','Polish Zloty'],['AED','UAE Dirham'],['SAR','Saudi Riyal'],['TRY','Turkish Lira'],['PKR','Pakistani Rupee'],['BDT','Bangladeshi Taka'],['KRW','South Korean Won'],['THB','Thai Baht'],['MYR','Malaysian Ringgit'],['IDR','Indonesian Rupiah'],['PHP','Philippine Peso']];
+const CURRENCIES=[['USDT','Tether USD'],['USDC','USD Coin'],['BTC','Bitcoin'],['ETH','Ether'],['ZMW','Zambian Kwacha'],['USD','US Dollar'],['EUR','Euro'],['GBP','British Pound'],['ZAR','South African Rand'],['BWP','Botswana Pula'],['NAD','Namibian Dollar'],['MWK','Malawian Kwacha'],['TZS','Tanzanian Shilling'],['KES','Kenyan Shilling'],['UGX','Ugandan Shilling'],['CDF','Congolese Franc'],['NGN','Nigerian Naira'],['GHS','Ghanaian Cedi'],['XOF','West African CFA'],['XAF','Central African CFA'],['EGP','Egyptian Pound'],['MAD','Moroccan Dirham'],['MZN','Mozambican Metical'],['AOA','Angolan Kwanza'],['ETB','Ethiopian Birr'],['RWF','Rwandan Franc'],['INR','Indian Rupee'],['CNY','Chinese Yuan'],['JPY','Japanese Yen'],['HKD','Hong Kong Dollar'],['SGD','Singapore Dollar'],['AUD','Australian Dollar'],['NZD','New Zealand Dollar'],['CAD','Canadian Dollar'],['BRL','Brazilian Real'],['MXN','Mexican Peso'],['CHF','Swiss Franc'],['SEK','Swedish Krona'],['NOK','Norwegian Krone'],['DKK','Danish Krone'],['PLN','Polish Zloty'],['AED','UAE Dirham'],['SAR','Saudi Riyal'],['TRY','Turkish Lira'],['PKR','Pakistani Rupee'],['BDT','Bangladeshi Taka'],['KRW','South Korean Won'],['THB','Thai Baht'],['MYR','Malaysian Ringgit'],['IDR','Indonesian Rupiah'],['PHP','Philippine Peso']];
 const REGION_CURRENCY={ZM:'ZMW',ZA:'ZAR',BW:'BWP',NA:'NAD',MW:'MWK',TZ:'TZS',KE:'KES',UG:'UGX',CD:'CDF',NG:'NGN',GH:'GHS',EG:'EGP',MA:'MAD',MZ:'MZN',AO:'AOA',ET:'ETB',RW:'RWF',US:'USD',GB:'GBP',CA:'CAD',AU:'AUD',NZ:'NZD',CH:'CHF',CN:'CNY',JP:'JPY',IN:'INR',BR:'BRL',MX:'MXN',SG:'SGD',HK:'HKD',AE:'AED',SA:'SAR',TR:'TRY',PK:'PKR',BD:'BDT',KR:'KRW',TH:'THB',MY:'MYR',ID:'IDR',PH:'PHP',DE:'EUR',FR:'EUR',IT:'EUR',ES:'EUR',NL:'EUR',IE:'EUR',BE:'EUR',PT:'EUR',SE:'SEK',NO:'NOK',DK:'DKK',PL:'PLN'};
 function suggestCurrency(){let zone='';try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch{}
  const known={'Africa/Lusaka':'ZMW','Africa/Johannesburg':'ZAR','Africa/Gaborone':'BWP','Africa/Windhoek':'NAD','Africa/Blantyre':'MWK','Africa/Dar_es_Salaam':'TZS','Africa/Nairobi':'KES','Africa/Kampala':'UGX','Africa/Kigali':'RWF','Africa/Kinshasa':'CDF','Africa/Lubumbashi':'CDF','Africa/Lagos':'NGN','Africa/Accra':'GHS','Africa/Cairo':'EGP','Africa/Casablanca':'MAD','Africa/Maputo':'MZN','Africa/Luanda':'AOA','Africa/Addis_Ababa':'ETB','Europe/London':'GBP','Europe/Paris':'EUR','Europe/Berlin':'EUR','Europe/Rome':'EUR','Europe/Madrid':'EUR','Asia/Shanghai':'CNY','Asia/Tokyo':'JPY','Asia/Kolkata':'INR','Asia/Singapore':'SGD','Asia/Hong_Kong':'HKD','Asia/Dubai':'AED','Asia/Riyadh':'SAR','Asia/Seoul':'KRW','Asia/Bangkok':'THB','Asia/Kuala_Lumpur':'MYR','Asia/Manila':'PHP','America/New_York':'USD','America/Chicago':'USD','America/Denver':'USD','America/Los_Angeles':'USD','America/Toronto':'CAD','America/Vancouver':'CAD','America/Sao_Paulo':'BRL','America/Mexico_City':'MXN','Australia/Sydney':'AUD','Australia/Melbourne':'AUD','Pacific/Auckland':'NZD'};
@@ -500,10 +500,10 @@ modal=function(...args){_wolfOriginalModal(...args);if(window.wolfNative&&state.
 
 // WOLF_CHAT_BEGIN
 const wolfChatMessages=[{role:'wolf',text:'I am Wolf. You can say “check bets”, “what bets can we work with?”, “check both accounts”, or ask about balances and pending exposure. I will do the analysis first and only ask for confirmation when a real wager is ready.'}];
-let wolfChatBusy=false,wolfChatBusyLabel='Thinking…',wolfChatLastIntent=null,wolfChatPendingCount=0;
+let wolfChatBusy=false,wolfChatBusyLabel='Thinking…',wolfChatLastIntent=null,wolfChatPendingCount=0,wolfChatPendingDomain=null;
 async function wolfChatPlan(message){
  try{
-  if(window.wolfNative?.chatClassify)return await window.wolfNative.chatClassify(message,{lastIntent:wolfChatLastIntent,pendingCount:wolfChatPendingCount,hasBettingAccounts:state.accounts.some(a=>a.type==='Betting'),hasTradingAccounts:state.accounts.some(a=>a.type==='Trading')});
+  if(window.wolfNative?.chatClassify)return await window.wolfNative.chatClassify(message,{lastIntent:wolfChatLastIntent,pendingCount:wolfChatPendingCount,pendingDomain:wolfChatPendingDomain,hasBettingAccounts:state.accounts.some(a=>a.type==='Betting'),hasTradingAccounts:state.accounts.some(a=>a.type==='Trading')});
  }catch{}
  const q=String(message||'').trim().toLowerCase();
  if(/\b(?:check|find|scan|what)\b.*\b(?:bets?|wagers?)\b/.test(q))return {intent:'bet_scan',tier:'WARM',route:'fallback',confidence:.8,requiresCurrentness:true};
@@ -520,12 +520,16 @@ function wolfPendingCards(snapshot){
  const accounts=new Map((snapshot?.accounts||[]).map(a=>[a.account_id,a]));
  const caps=new Map((snapshot?.capsules||[]).flatMap(g=>(g.capsules||[]).map(c=>[c.decision_id,{...c,account_id:g.account_id}])));
  const auths=new Map((snapshot?.authorizations||[]).flatMap(g=>(g.authorizations||[]).map(a=>[a.decision_id,a])));
- const decisions=(snapshot?.decisions||[]).flatMap(g=>(g.decisions||[]).filter(d=>d.execution_mode==='LIVE'&&d.action_kind==='PLACE_BET'&&['BROWSER_HANDOFF_READY','AUTHORIZED_FOR_PLATFORM_SUBMIT','AWAITING_PLATFORM_RECONCILIATION'].includes(d.status)).map(d=>({...d,account_id:g.account_id})));
+ const decisions=(snapshot?.decisions||[]).flatMap(g=>(g.decisions||[]).filter(d=>
+  d.execution_mode==='LIVE'&&['PLACE_BET','PLACE_TRADE'].includes(d.action_kind)&&
+  ['BROWSER_HANDOFF_READY','AUTHORIZED_FOR_PLATFORM_SUBMIT','AWAITING_PLATFORM_RECONCILIATION'].includes(d.status)
+ ).map(d=>({...d,account_id:g.account_id,domain:g.domain})));
  return decisions.sort((a,b)=>String(b.recorded_at).localeCompare(String(a.recorded_at))).map(d=>{
-  const rec=caps.get(d.decision_id)||{},cap=rec.capsule||{},acct=accounts.get(d.account_id),auth=auths.get(d.decision_id);
-  return {kind:'wager',decisionId:d.decision_id,accountId:d.account_id,capsuleSha256:rec.capsule_sha256||'',
+  const rec=caps.get(d.decision_id)||{},cap=rec.capsule||{},acct=accounts.get(d.account_id),auth=auths.get(d.decision_id),trade=d.action_kind==='PLACE_TRADE';
+  return {kind:trade?'trade':'wager',domain:d.domain,decisionId:d.decision_id,accountId:d.account_id,capsuleSha256:rec.capsule_sha256||'',
    account:acct?.display_name||d.account_id,currency:acct?.currency||'ZMW',market:cap.market_id||d.instrument,
-   selection:cap.selection_id||d.action_kind,odds:cap.odds_decimal,stake:d.proposed_amount,
+   selection:cap.side||cap.selection_id||d.action_kind,odds:cap.odds_decimal,entryPrice:cap.entry_price,
+   leverage:cap.leverage,marginMode:cap.margin_mode,stake:d.proposed_amount,
    probability:cap.estimated_probability,marketProbability:cap.market_probability,expectedValue:cap.expected_value,
    confidence:cap.confidence,status:d.status,authorizationStatus:auth?.status||null,authorizedAt:auth?.authorized_at||null};
  });
@@ -632,14 +636,20 @@ function wolfPct(value,digits=1){
  const n=Number(value);return Number.isFinite(n)?(n*100).toFixed(digits)+'%':'—';
 }
 function wolfChatDecisionText(card){
+ if(card.kind==='trade')return card.account+' · '+card.selection+' '+card.market+' · entry '+card.entryPrice+' · '+card.leverage+'× '+(card.marginMode||'')+' · notional '+wolfFmtMoney(card.stake,card.currency)+
+  '\nWolf '+wolfPct(card.probability)+' · EV '+wolfPct(card.expectedValue,2);
  const edge=Number.isFinite(Number(card.probability))&&Number.isFinite(Number(card.marketProbability))?
   ((Number(card.probability)-Number(card.marketProbability))*100).toFixed(2)+' pp':'—';
  return card.account+' · '+card.selection+' at '+card.odds+' · stake '+wolfFmtMoney(card.stake,card.currency)+
-  '\\nWolf '+wolfPct(card.probability)+' · EV '+wolfPct(card.expectedValue,2)+' · edge '+edge;
+  '\nWolf '+wolfPct(card.probability)+' · EV '+wolfPct(card.expectedValue,2)+' · edge '+edge;
 }
 async function wolfChatSnapshot(backend){return backend?.snapshot?backend.snapshot():null;}
 async function wolfChatCurrentPending(backend){
- const snap=await wolfChatSnapshot(backend),cards=wolfPendingCards(snap);wolfChatPendingCount=cards.filter(c=>['BROWSER_HANDOFF_READY','AUTHORIZED_FOR_PLATFORM_SUBMIT'].includes(c.status)).length;return {snapshot:snap,cards};
+ const snap=await wolfChatSnapshot(backend),cards=wolfPendingCards(snap);
+ const actionable=cards.filter(c=>['BROWSER_HANDOFF_READY','AUTHORIZED_FOR_PLATFORM_SUBMIT'].includes(c.status));
+ wolfChatPendingCount=actionable.length;
+ wolfChatPendingDomain=actionable.length===1?actionable[0].domain:null;
+ return {snapshot:snap,cards};
 }
 async function wolfChatAccountSummary(backend){
  const snap=await wolfChatSnapshot(backend);const rows=(snap?.accounts||[]).filter(a=>a.domain==='sports');
@@ -667,24 +677,24 @@ async function wolfChatAnswer(message,backend,plan=null){
 
  if(intent==='pending_bet'||intent==='explain_bet'){
   const {cards}=await wolfChatCurrentPending(backend);
-  if(!cards.length)return {text:'There is no live sports wager awaiting authorization or reconciliation.',source:'records'};
+  if(!cards.length)return {text:'There is no live placement awaiting authorization or reconciliation.',source:'records'};
   const card=cards[0];
   const text=intent==='explain_bet'
-   ?'This is the current frozen wager. '+wolfChatDecisionText(card)+'\\nThe score-first forecast and market evidence were frozen before authorization; Proceed can only bind this exact capsule.'
-   :'This is my current frozen live wager.';
+   ?'This is the current frozen placement. '+wolfChatDecisionText(card)+'\\nThe decision evidence was frozen before authorization; Proceed can only bind this exact capsule.'
+   :'This is my current frozen live placement.';
   return {text,source:'decision',cards};
  }
 
  if(intent==='proceed'||intent==='cancel'){
   const {cards}=await wolfChatCurrentPending(backend);
   const actionable=cards.filter(c=>intent==='proceed'?c.status==='BROWSER_HANDOFF_READY':['BROWSER_HANDOFF_READY','AUTHORIZED_FOR_PLATFORM_SUBMIT'].includes(c.status));
-  if(!actionable.length)return {text:intent==='proceed'?'There is no wager currently waiting for Proceed.':'There is no cancellable live wager.',source:'records',cards};
-  if(actionable.length>1)return {text:'More than one live wager is pending. Use the button on the exact card you want; I will not guess.',source:'decision',cards};
+  if(!actionable.length)return {text:intent==='proceed'?'There is no placement currently waiting for Proceed.':'There is no cancellable live placement.',source:'records',cards};
+  if(actionable.length>1)return {text:'More than one live placement is pending. Use the button on the exact card you want; I will not guess.',source:'decision',cards};
   const c=actionable[0];
-  if(intent==='proceed')await backend.request('decision.authorize',{domain:'sports',account_id:c.accountId,decision_id:c.decisionId,capsule_sha256:c.capsuleSha256,authorized_at:new Date().toISOString()});
-  else await backend.request('decision.authorization.cancel',{domain:'sports',account_id:c.accountId,decision_id:c.decisionId,capsule_sha256:c.capsuleSha256});
+  if(intent==='proceed')await backend.request('decision.authorize',{domain:c.domain,account_id:c.accountId,decision_id:c.decisionId,capsule_sha256:c.capsuleSha256,authorized_at:new Date().toISOString()});
+  else await backend.request('decision.authorization.cancel',{domain:c.domain,account_id:c.accountId,decision_id:c.decisionId,capsule_sha256:c.capsuleSha256});
   const next=await wolfChatCurrentPending(backend);
-  return {text:intent==='proceed'?'Proceed recorded for that exact frozen wager.':'Cancelled before provider submit.',source:'decision',cards:next.cards,resolvedDecisionIds:intent==='cancel'?[c.decisionId]:[]};
+  return {text:intent==='proceed'?'Proceed recorded for that exact frozen placement.':'Cancelled before provider submit.',source:'decision',cards:next.cards,resolvedDecisionIds:intent==='cancel'?[c.decisionId]:[]};
  }
 
  if(intent==='bet_scan'){
@@ -735,7 +745,7 @@ async function wolfChatAnswer(message,backend,plan=null){
 function wolfChatSource(m){
  if(m.source==='records')return ['Native Wolf records','Signed local backend readback; platform observations are not independently verified outcomes.'];
  if(m.source==='workspace')return ['Local Wolf workspace','Existing application action handler and observed workspace state.'];
- if(m.source==='decision')return ['Wolf decision ledger','Frozen sports decision capsule and authorization state from the local backend.'];
+ if(m.source==='decision')return ['Wolf decision ledger','Frozen placement capsule and authorization state from the local backend.'];
  if(m.source==='cog')return ['Wolf COG route','Local intent/capability routing; current sportsbook facts remain backend/provider-owned.'];
  if(m.source==='error')return ['Local error state','The requested read or action could not be confirmed.'];
  return ['Local Wolf state','No external source was required.'];
@@ -765,33 +775,38 @@ function wolfChatCardElement(card,message){
  const el=document.createElement('div');el.className='wolf-chat-card';
  const edge=Number.isFinite(Number(card.probability))&&Number.isFinite(Number(card.marketProbability))?
   ((Number(card.probability)-Number(card.marketProbability))*100).toFixed(2)+' pp':'—';
- el.innerHTML='<div class="wolf-chat-card-head"><strong>Live wager · '+esc(card.account)+'</strong><span class="wolf-chat-card-state">'+esc(wolfCardState(card))+'</span></div>'+
+ const trade=card.kind==='trade';
+ el.innerHTML='<div class="wolf-chat-card-head"><strong>Live '+(trade?'trade':'wager')+' · '+esc(card.account)+'</strong><span class="wolf-chat-card-state">'+esc(wolfCardState(card))+'</span></div>'+
   '<div class="wolf-chat-card-grid">'+
-  '<div><span>Market</span><b>'+esc(card.market)+'</b></div><div><span>Selection</span><b>'+esc(card.selection)+'</b></div>'+
-  '<div><span>Odds</span><b>'+esc(card.odds??'—')+'</b></div><div><span>Stake</span><b>'+esc(wolfFmtMoney(card.stake,card.currency))+'</b></div>'+
-  '<div><span>Wolf probability</span><b>'+esc(wolfPct(card.probability))+'</b></div><div><span>EV / edge</span><b>'+esc(wolfPct(card.expectedValue,2)+' / '+edge)+'</b></div>'+
+  '<div><span>Market</span><b>'+esc(card.market)+'</b></div><div><span>'+(trade?'Side':'Selection')+'</span><b>'+esc(card.selection)+'</b></div>'+
+  (trade
+   ?'<div><span>Entry</span><b>'+esc(card.entryPrice??'—')+'</b></div><div><span>Leverage</span><b>'+esc((card.leverage??'—')+'× '+(card.marginMode||''))+'</b></div>'
+   :'<div><span>Odds</span><b>'+esc(card.odds??'—')+'</b></div><div><span>Stake</span><b>'+esc(wolfFmtMoney(card.stake,card.currency))+'</b></div>')+
+  (trade?'<div><span>Notional</span><b>'+esc(wolfFmtMoney(card.stake,card.currency))+'</b></div>':'')+
+  '<div><span>Wolf probability</span><b>'+esc(wolfPct(card.probability))+'</b></div><div><span>EV'+(trade?'':' / edge')+'</span><b>'+esc(trade?wolfPct(card.expectedValue,2):wolfPct(card.expectedValue,2)+' / '+edge)+'</b></div>'+
   '</div>';
  const note=document.createElement('div');note.className='wolf-chat-card-note';
- note.textContent='Authorization is bound to this exact frozen account, market, selection, odds and stake.';
+ note.textContent=trade
+  ?'Authorization is bound to this exact frozen account, market, side, entry evidence, leverage, margin mode and notional.'
+  :'Authorization is bound to this exact frozen account, market, selection, odds and stake.';
  el.append(note);
  const actions=document.createElement('div');actions.className='wolf-chat-card-actions';
  const add=(label,kind,primary=false)=>{
   const b=document.createElement('button');b.type='button';b.textContent=label;if(primary)b.classList.add('primary');
   b.addEventListener('click',async()=>{
    if(wolfChatBusy)return;
-   wolfChatBusy=true;wolfChatBusyLabel=kind==='proceed'?'Authorizing exact wager…':'Cancelling wager…';
+   wolfChatBusy=true;wolfChatBusyLabel=kind==='proceed'?'Authorizing exact placement…':'Cancelling placement…';
    for(const x of actions.querySelectorAll('button'))x.disabled=true;renderWolfChat();
    try{
-    if(kind==='proceed')await window.wolfBackend.request('decision.authorize',{domain:'sports',account_id:card.accountId,decision_id:card.decisionId,capsule_sha256:card.capsuleSha256,authorized_at:new Date().toISOString()});
-    else await window.wolfBackend.request('decision.authorization.cancel',{domain:'sports',account_id:card.accountId,decision_id:card.decisionId,capsule_sha256:card.capsuleSha256});
+    if(kind==='proceed')await window.wolfBackend.request('decision.authorize',{domain:card.domain,account_id:card.accountId,decision_id:card.decisionId,capsule_sha256:card.capsuleSha256,authorized_at:new Date().toISOString()});
+    else await window.wolfBackend.request('decision.authorization.cancel',{domain:card.domain,account_id:card.accountId,decision_id:card.decisionId,capsule_sha256:card.capsuleSha256});
     await window.WolfNativeIntegration?.refresh?.();
     const next=await wolfChatCurrentPending(window.wolfBackend);
     const resolved=kind==='cancel'?[card.decisionId]:[];
-    message.text=kind==='proceed'?'Proceed recorded for this exact frozen wager.':'Cancelled before provider submit.';
+    message.text=kind==='proceed'?'Proceed recorded for this exact frozen placement.':'Cancelled before provider submit.';
     message.source='decision';
-    const fresh=wolfChatMergeCardState(next.cards,resolved);
-    message.cards=fresh;
-    toast(kind==='proceed'?'Wager authorized':'Wager cancelled');
+    message.cards=wolfChatMergeCardState(next.cards,resolved);
+    toast(kind==='proceed'?'Placement authorized':'Placement cancelled');
    }catch(error){message.text='Action failed: '+String(error);message.source='error';}
    finally{wolfChatBusy=false;wolfChatBusyLabel='Thinking…';renderWolfChat();}
   });
@@ -1012,7 +1027,7 @@ function startFinancial(kind,preferred=''){
 }
 function showAccount(a){state.selectedAccount=a.id;modal(`${a.name} · Account Details`,`<div class="stack"><div class="inline-row">${platIcon(a)} <strong>${esc(a.name)}</strong> ${status(a)}</div><div class="cols-2">${[['Account ID',a.user],['Type',a.type],['Balance',a.known?money(a.balance,a.financialCurrency):'Not verified'],['Pending',a.known?money(a.pending,a.financialCurrency):'Not verified'],['Profit/Loss',a.known?signed(a.pnl,a.financialCurrency):'Not verified'],['Last sync',a.sync],['Host',a.device],['Data',window.wolfNative?'Browser observation · candidate only':'Illustrative demo']].map(([l,v])=>`<div class="mini-stat"><span class="muted">${esc(l)}</span><strong style="font-size:12px">${esc(v)}</strong></div>`).join('')}</div><div class="notice">${a.status==='loggedout'?'Logged out: account registration and last known values remain visible. Real session restoration requires login in the native browser host.':'The displayed balance is demo data, not an authenticated or verified financial balance.'}</div></div>`,`${btn('Connect / Login','connect-account','primary',`data-id="${a.id}"`)}${btn('Account Options','account-actions','',`data-id="${a.id}"`)}${btn('Close','close-modal','ghost')}`)}
 function accountOptions(a){modal(`${a.name} · Manage Account`,`<div class="stack">${btn(`${icon('globe')} Connect in Wolf Browser`,'connect-account','',`data-id="${a.id}"`)}${btn(`${icon('eye')} View Details`,'inspect-account','',`data-id="${a.id}"`)}${btn(`${icon('refresh')} Inspect & Sync`,'sync-account','',`data-id="${a.id}"`)}${btn(`${icon('globe')} Open in Wolf Browser UI`,'browse-account','',`data-id="${a.id}"`)}${btn(`${icon('settings')} Edit Platform`,'edit-account','',`data-id="${a.id}"`)}${a.status==='connected'?btn(`${icon('pause')} Pause Session`,'pause-session','',`data-id="${a.id}"`):a.status==='paused'?btn(`${icon('play')} Resume Session`,'resume-session','',`data-id="${a.id}"`):btn(`${icon('globe')} Connect / Login`,'connect-account','',`data-id="${a.id}"`)}${btn(`${icon('close')} Log Out (keep account)`,'terminate-session','',`data-id="${a.id}"`)}${btn(`${icon('trash')} Remove Account`,'remove-account','danger',`data-id="${a.id}"`)}</div>`)}
-function showAdd(edit=null){modal(edit?'Edit Platform':'Register Platform / Account',`<form id="account-form"><input name="account_id" type="hidden" value="${esc(edit?.id||'')}"><label class="form-label">Platform Name<input required name="name" maxlength="75" placeholder="e.g. My Trading Platform" value="${esc(edit?.name||'')}"></label><label class="form-label">Website URL<input required type="url" name="url" placeholder="https://example.com" value="${esc(edit?.url||'')}"></label><label class="form-label">Category<select name="type"><option ${edit?.type==='Betting'?'selected':''}>Betting</option><option ${edit?.type==='Trading'?'selected':''}>Trading</option><option ${edit?.type==='Other'?'selected':''}>Other</option></select></label><label class="form-label">Account Currency<input name="currency" list="wolf-currency-codes" maxlength="3" required value="${esc(edit?.financialCurrency||state.settings.currency)}" placeholder="ZMW / USD / EUR"><datalist id="wolf-currency-codes">${CURRENCIES.map(([code,name])=>`<option value="${code}" label="${name}"></option>`).join('')}</datalist></label><label class="form-label">Account Label / ID<input name="user" maxlength="100" placeholder="Optional identifier" value="${esc(edit?.user||'')}"></label><div class="notice">Register the platform, then select Connect & Login. In the native desktop host, the website opens inside Wolf Browser. Credentials remain in its isolated browser profile and are never collected by this form.</div><div class="inline-row" style="justify-content:flex-end;margin-top:14px">${btn('Cancel','close-modal','ghost')}<button type="submit" class="btn primary">${edit?'Save Changes':'Add & Open Browser'}</button></div></form>`,'<span class="muted" style="font-size:11px">Account registration persists locally until you remove it</span>')}
+function showAdd(edit=null){modal(edit?'Edit Platform':'Register Platform / Account',`<form id="account-form"><input name="account_id" type="hidden" value="${esc(edit?.id||'')}"><label class="form-label">Platform Name<input required name="name" maxlength="75" placeholder="e.g. My Trading Platform" value="${esc(edit?.name||'')}"></label><label class="form-label">Website URL<input required type="url" name="url" placeholder="https://example.com" value="${esc(edit?.url||'')}"></label><label class="form-label">Category<select name="type"><option ${edit?.type==='Betting'?'selected':''}>Betting</option><option ${edit?.type==='Trading'?'selected':''}>Trading</option><option ${edit?.type==='Other'?'selected':''}>Other</option></select></label><label class="form-label">Account Currency<input name="currency" list="wolf-currency-codes" maxlength="10" required value="${esc(edit?.financialCurrency||state.settings.currency)}" placeholder="ZMW / USD / USDT"><datalist id="wolf-currency-codes">${CURRENCIES.map(([code,name])=>`<option value="${code}" label="${name}"></option>`).join('')}</datalist></label><label class="form-label">Account Label / ID<input name="user" maxlength="100" placeholder="Optional identifier" value="${esc(edit?.user||'')}"></label><div class="notice">Register the platform, then select Connect & Login. In the native desktop host, the website opens inside Wolf Browser. Credentials remain in its isolated browser profile and are never collected by this form.</div><div class="inline-row" style="justify-content:flex-end;margin-top:14px">${btn('Cancel','close-modal','ghost')}<button type="submit" class="btn primary">${edit?'Save Changes':'Add & Open Browser'}</button></div></form>`,'<span class="muted" style="font-size:11px">Account registration persists locally until you remove it</span>')}
 function showReport(){const s=stats();modal(window.wolfNative?'Financial Report · Browser Candidates':'Financial Report · Demo Snapshot',`<div class="notice warning">This report shows illustrative or browser-observed candidate figures. It is not a verified earnings statement.</div><div class="stack" style="margin-top:15px">${[['Registered accounts',s.total],['Demo connected',s.alive],['Total displayed balance',money(s.balance)],['Pending exposure',money(s.pending)],['Displayed net P/L',signed(s.pnl)]].map(([l,v])=>`<div class="mini-stat"><span>${l}</span><strong>${v}</strong></div>`).join('')}</div>`,`${btn('Export CSV','export-csv','primary')}${btn('Close','close-modal','ghost')}`)}
 async function openSelfTest(){
  const checks=[];
@@ -1320,7 +1335,7 @@ async function syncNativeAccount(accountId,{quiet=false}={}){
    const candidates=d.candidates||{};
    // Keep currency boundaries: only import fields sharing one observed currency.
    const currency=candidates.balance?.currency;
-   if(currency&&/^[A-Z]{3}$/.test(currency)){
+   if(currency&&/^[A-Z][A-Z0-9]{2,9}$/.test(currency)){
     a.financialCurrency=currency;
     for(const [k,target] of [['balance','balance'],['pending','pending'],['pnl','pnl']]){
      const c=candidates[k];if(c&&c.currency===currency&&Number.isFinite(c.value))a[target]=c.value;

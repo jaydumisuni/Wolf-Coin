@@ -15,7 +15,7 @@ function platform(a){
 }
 function currency(a,snapshot){
  const c=snapshot?.candidates?.balance?.currency||a.financialCurrency||a.currency;
- if(!/^[A-Z]{3}$/.test(String(c||'')))throw Error('Account currency must be supplied or observed');
+ if(!/^[A-Z][A-Z0-9]{2,9}$/.test(String(c||'')))throw Error('Account currency must be supplied or observed');
  return c;
 }
 function numeric(value){
@@ -66,8 +66,13 @@ class WolfAppIntegration{
   const {domain,account_id}=scope(a);
   const all=await this.request('accounts.list',{});
   const found=all.accounts.find(x=>x.domain===domain&&x.account_id===account_id);
-  if(found)return found;
-  await this.request('account.register',{domain,account_id,platform_id:platform(a),currency:currency(a,snapshot),display_name:String(a.name||a.id).slice(0,80)});
+  const desired={domain,account_id,platform_id:platform(a),currency:currency(a,snapshot),display_name:String(a.name||a.id).slice(0,80)};
+  if(found){
+   if(found.platform_id!==desired.platform_id||found.currency!==desired.currency||found.display_name!==desired.display_name)
+    await this.request('account.update',desired);
+   return this.request('account.read',{domain,account_id});
+  }
+  await this.request('account.register',desired);
   return this.request('account.read',{domain,account_id});
  }
  async observe(a,snapshot){
@@ -158,7 +163,11 @@ class WolfAppIntegration{
   const available=await this.request('accounts.list',{});
   const found=available.accounts.find(x=>x.account_id===p.accountId);
   if(!found)throw Error('Account not registered in backend');
-  const kind=p.candidate?.kind==='bet'?'PLACE_BET':p.candidate?.side==='sell'?'CLOSE_POSITION':'PLACE_TRADE';
+  const candidateKind=String(p.candidate?.kind||'').toLowerCase();
+  if(!['bet','trade'].includes(candidateKind))throw Error('Candidate kind must be bet or trade');
+  const closeIntent=candidateKind==='trade'&&(p.candidate?.reduceOnly===true||
+    ['close','reduce'].includes(String(p.candidate?.intent||p.candidate?.action||'').toLowerCase()));
+  const kind=candidateKind==='bet'?'PLACE_BET':closeIntent?'CLOSE_POSITION':'PLACE_TRADE';
   const executionMode=String(p.execution_mode||'LIVE').toUpperCase();
   if(!['LIVE','SHADOW'].includes(executionMode))throw Error('execution_mode must be LIVE or SHADOW');
   if(executionMode==='SHADOW'&&!['PLACE_BET','PLACE_TRADE'].includes(kind))
@@ -173,7 +182,7 @@ class WolfAppIntegration{
     return {status:'NEED_ACTION_AMOUNT',next_step:'SPECIFY_AMOUNT',candidate:p.candidate};
   const decisionId=p.id?.replace(/[^A-Za-z0-9_.:-]/g,'_').slice(0,95)||uid('decision');
   let frozen=null,analysis=null;
-  if(kind==='PLACE_BET'||kind==='PLACE_TRADE'){
+  if(kind==='PLACE_BET'){
    const a=p.analysis||{};
    if(a.estimatedProbability===undefined||a.estimatedProbability===null){
     return {status:'NEED_DECISION_ANALYSIS',next_step:'CALIBRATED_PROBABILITY_REQUIRED',
@@ -188,7 +197,7 @@ class WolfAppIntegration{
    const evidenceSha=latest.evidence_sha256;
    const capsule=sovereign.buildDecisionCapsule({
     decisionId,observationId:latest.observation_id,instrument,
-    marketId:String(p.candidate?.market||instrument),selectionId:String(p.candidate?.selection||p.candidate?.side||'selection'),
+    marketId:String(p.candidate?.market||instrument),selectionId:String(p.candidate?.selection||'selection'),
     odds:Number(p.candidate?.quote??a.odds),
     estimatedProbability:Number(a.estimatedProbability),outcomes,
     bankroll,openExposure,proposedAmount:Number(amount),
@@ -221,11 +230,74 @@ class WolfAppIntegration{
     return {status:'ABSTAINED',decision_id:decisionId,capsule:frozen,analysis,
       browser_action_executed:false,reason:capsule.reasonCodes};
    }
+  }else if(kind==='PLACE_TRADE'){
+   const a=p.analysis||{};
+   const required=['estimatedProbability','targetMoveFraction','stopMoveFraction',
+    'feeFraction','fundingCostFraction','slippageFraction','leverage','maxLeverage',
+    'marginMode','marginVerified','liquidationDistanceFraction',
+    'minLiquidationDistanceFraction','marginAmount','capitalSource'];
+   const missing=required.filter(k=>a[k]===undefined||a[k]===null||a[k]==='');
+   if(missing.length){
+    return {status:'NEED_TRADE_ANALYSIS',next_step:'DERIVATIVES_RISK_PACKET_REQUIRED',
+      decision_id:decisionId,candidate:p.candidate,required:missing};
+   }
+   const learning=await this.request('learning.snapshot',{});
+   const walletBalance=Number(found.latest_financial?.fields?.cash_balance??0);
+   const openExposure=Number(found.latest_financial?.fields?.open_exposure??0);
+   const evidenceSha=latest.evidence_sha256;
+   const capsule=sovereign.buildTradingDecisionCapsule({
+    decisionId,observationId:latest.observation_id,instrument,
+    marketId:String(p.candidate?.market||instrument),
+    side:String(p.candidate?.side||'').toUpperCase(),
+    entryPrice:Number(p.candidate?.quote),estimatedProbability:Number(a.estimatedProbability),
+    targetMoveFraction:Number(a.targetMoveFraction),stopMoveFraction:Number(a.stopMoveFraction),
+    feeFraction:Number(a.feeFraction),fundingCostFraction:Number(a.fundingCostFraction),
+    slippageFraction:Number(a.slippageFraction),
+    leverage:Number(a.leverage),maxLeverage:Number(a.maxLeverage),
+    marginMode:String(a.marginMode),marginVerified:a.marginVerified===true,
+    liquidationDistanceFraction:Number(a.liquidationDistanceFraction),
+    minLiquidationDistanceFraction:Number(a.minLiquidationDistanceFraction),
+    walletBalance,openExposure,proposedAmount:Number(amount),marginAmount:Number(a.marginAmount),
+    capitalSource:String(a.capitalSource),confidence:Number(a.confidence??a.estimatedProbability),
+    unknowns:a.unknowns||[],conflicts:a.conflicts||[],falsifiers:a.falsifiers||[],
+    resources:a.resources||{},
+    providerState:(found.session_state==='ACTIVE'&&found.freshness==='CURRENT_UNVERIFIED')?'READY':'NOT_READY',
+    strategyGeneration:learning.active_generation,evidenceSha256:evidenceSha
+   });
+   analysis=capsule;
+   frozen=await this.request('decision.trade_capsule.freeze',{
+    domain:found.domain,account_id:found.account_id,decision_id:decisionId,
+    observation_id:latest.observation_id,instrument,market_id:capsule.marketId,
+    side:capsule.side,entry_price:String(capsule.entryPrice),
+    estimated_probability:String(capsule.estimatedProbability),
+    target_move_fraction:String(capsule.targetMoveFraction),
+    stop_move_fraction:String(capsule.stopMoveFraction),
+    fee_fraction:String(capsule.feeFraction),
+    funding_cost_fraction:String(capsule.fundingCostFraction),
+    slippage_fraction:String(capsule.slippageFraction),
+    expected_value:String(capsule.expectedValue),confidence:String(capsule.confidence),
+    leverage:String(capsule.leverage),max_leverage:String(capsule.maxLeverage),
+    margin_mode:capsule.marginMode,margin_verified:capsule.marginVerified,
+    liquidation_distance_fraction:String(capsule.liquidationDistanceFraction),
+    min_liquidation_distance_fraction:String(capsule.minLiquidationDistanceFraction),
+    wallet_balance:String(capsule.walletBalance),open_exposure:String(capsule.openExposure),
+    proposed_amount:String(capsule.proposedAmount),margin_amount:String(capsule.marginAmount),
+    capital_source:capsule.capitalSource,unknowns:capsule.unknowns,conflicts:capsule.conflicts,
+    falsifiers:capsule.falsifiers,reason_codes:capsule.reasonCodes,
+    recommendation:capsule.recommendation,strategy_generation:capsule.strategyGeneration,
+    evidence_sha256:capsule.evidenceSha256,cognition_tier:capsule.cognitionTier,
+    model_required:capsule.modelRequired
+   });
+   if(capsule.recommendation!=='ACT'){
+    return {status:'ABSTAINED',decision_id:decisionId,capsule:frozen,analysis,
+      browser_action_executed:false,reason:capsule.reasonCodes};
+   }
   }
   const payload={
     domain:found.domain,account_id:found.account_id,
     decision_id:decisionId,observation_id:latest.observation_id,
     instrument,action_kind:kind,proposed_amount:String(amount),
+    ...(closeIntent?{target_id:String(p.target_id||p.candidate?.positionId||p.candidate?.targetId||instrument)}:{}),
     ...(p.money_budget!==undefined?{money_budget:String(p.money_budget)}:{}),
     ...(p.browser_capabilities?{browser_capabilities:p.browser_capabilities}:{}),
     ...(p.platform_permissions?{platform_permissions:p.platform_permissions}:{})
