@@ -641,6 +641,19 @@ async function wolfChatSnapshot(backend){return backend?.snapshot?backend.snapsh
 async function wolfChatCurrentPending(backend){
  const snap=await wolfChatSnapshot(backend),cards=wolfPendingCards(snap);wolfChatPendingCount=cards.filter(c=>['BROWSER_HANDOFF_READY','AUTHORIZED_FOR_PLATFORM_SUBMIT'].includes(c.status)).length;return {snapshot:snap,cards};
 }
+function wolfAuthorizedProviderAccount(card){
+ return state.accounts.find(a=>a.id===card.accountId&&a.type==='Betting'&&a.url&&!a.url.includes('example.com'))||null;
+}
+async function wolfOpenAuthorizedProvider(card){
+ const account=wolfAuthorizedProviderAccount(card);
+ if(!account)throw Error('Authorized sportsbook account is not registered in the Wolf workspace');
+ closeModal();
+ createTab(account.url,account.id);
+ navigate('browser');
+ logEvent('Authorized wager handoff',account.name+' · '+String(card.selection||'selection')+' @ '+String(card.odds??'—')+' · '+wolfFmtMoney(card.stake,card.currency),'Bets');
+ toast('Authorized wager opened on '+account.name+'. Verify the provider slip before its final submit.');
+ return {opened:true,accountId:account.id,url:account.url};
+}
 async function wolfChatAccountSummary(backend){
  const snap=await wolfChatSnapshot(backend);const rows=(snap?.accounts||[]).filter(a=>a.domain==='sports');
  return rows.map(a=>{const f=a.latest_financial?.fields||{};return {
@@ -681,10 +694,12 @@ async function wolfChatAnswer(message,backend,plan=null){
   if(!actionable.length)return {text:intent==='proceed'?'There is no wager currently waiting for Proceed.':'There is no cancellable live wager.',source:'records',cards};
   if(actionable.length>1)return {text:'More than one live wager is pending. Use the button on the exact card you want; I will not guess.',source:'decision',cards};
   const c=actionable[0];
-  if(intent==='proceed')await backend.request('decision.authorize',{domain:'sports',account_id:c.accountId,decision_id:c.decisionId,capsule_sha256:c.capsuleSha256,authorized_at:new Date().toISOString()});
-  else await backend.request('decision.authorization.cancel',{domain:'sports',account_id:c.accountId,decision_id:c.decisionId,capsule_sha256:c.capsuleSha256});
+  if(intent==='proceed'){
+   await backend.request('decision.authorize',{domain:'sports',account_id:c.accountId,decision_id:c.decisionId,capsule_sha256:c.capsuleSha256,authorized_at:new Date().toISOString()});
+   await wolfOpenAuthorizedProvider(c);
+  }else await backend.request('decision.authorization.cancel',{domain:'sports',account_id:c.accountId,decision_id:c.decisionId,capsule_sha256:c.capsuleSha256});
   const next=await wolfChatCurrentPending(backend);
-  return {text:intent==='proceed'?'Proceed recorded for that exact frozen wager.':'Cancelled before provider submit.',source:'decision',cards:next.cards,resolvedDecisionIds:intent==='cancel'?[c.decisionId]:[]};
+  return {text:intent==='proceed'?'Proceed recorded and the authorized sportsbook session was opened for provider execution.':'Cancelled before provider submit.',source:'decision',cards:next.cards,resolvedDecisionIds:intent==='cancel'?[c.decisionId]:[]};
  }
 
  if(intent==='bet_scan'){
@@ -782,12 +797,14 @@ function wolfChatCardElement(card,message){
    wolfChatBusy=true;wolfChatBusyLabel=kind==='proceed'?'Authorizing exact wager…':'Cancelling wager…';
    for(const x of actions.querySelectorAll('button'))x.disabled=true;renderWolfChat();
    try{
-    if(kind==='proceed')await window.wolfBackend.request('decision.authorize',{domain:'sports',account_id:card.accountId,decision_id:card.decisionId,capsule_sha256:card.capsuleSha256,authorized_at:new Date().toISOString()});
-    else await window.wolfBackend.request('decision.authorization.cancel',{domain:'sports',account_id:card.accountId,decision_id:card.decisionId,capsule_sha256:card.capsuleSha256});
+    if(kind==='proceed'){
+     await window.wolfBackend.request('decision.authorize',{domain:'sports',account_id:card.accountId,decision_id:card.decisionId,capsule_sha256:card.capsuleSha256,authorized_at:new Date().toISOString()});
+     await wolfOpenAuthorizedProvider(card);
+    }else await window.wolfBackend.request('decision.authorization.cancel',{domain:'sports',account_id:card.accountId,decision_id:card.decisionId,capsule_sha256:card.capsuleSha256});
     await window.WolfNativeIntegration?.refresh?.();
     const next=await wolfChatCurrentPending(window.wolfBackend);
     const resolved=kind==='cancel'?[card.decisionId]:[];
-    message.text=kind==='proceed'?'Proceed recorded for this exact frozen wager.':'Cancelled before provider submit.';
+    message.text=kind==='proceed'?'Proceed recorded. The authorized sportsbook session was opened for provider execution.':'Cancelled before provider submit.';
     message.source='decision';
     const fresh=wolfChatMergeCardState(next.cards,resolved);
     if(fresh.length)message.cards=[...(message.cards||[]),...fresh];
@@ -1007,7 +1024,7 @@ function startFinancial(kind,preferred=''){
  <label class="form-label">${kind==='bet'?'Market / event':'Instrument / market'}<input name="market" maxlength="160" placeholder="${kind==='bet'?'Match winner, goals, etc.':'EUR/USD, equity, etc.'}"></label>
  <label class="form-label">${kind==='bet'?'Selection':'Direction'} ${kind==='bet'?'<input name="selection" maxlength="120" placeholder="Outcome / team">':'<select name="side"><option value="buy">Buy / Open</option><option value="sell">Sell / Close</option></select>'}</label>
  <label class="form-label">${kind==='bet'?'Stake':'Amount / quantity'}<input name="amount" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter here or on provider"></label>
- <div class="notice">Opens the selected website in its saved browser profile. Complete the bet or trade on the platform. When full market and amount details are supplied, Wolf can request a backend proposal; a proposal is not a placed order.</div>
+ <div class="notice">Opens the selected website in its saved browser profile. When full market and amount details are supplied, Wolf can request a backend proposal. For betting, a qualified frozen proposal still requires Proceed before Wolf opens the authorized provider session; the provider's final submit is verified separately.</div>
  <button type="submit" class="btn primary">${kind==='bet'?'Open Betting Platform':'Open Trading Platform'}</button></form>`);
 }
 function showAccount(a){state.selectedAccount=a.id;modal(`${a.name} · Account Details`,`<div class="stack"><div class="inline-row">${platIcon(a)} <strong>${esc(a.name)}</strong> ${status(a)}</div><div class="cols-2">${[['Account ID',a.user],['Type',a.type],['Balance',a.known?money(a.balance,a.financialCurrency):'Not verified'],['Pending',a.known?money(a.pending,a.financialCurrency):'Not verified'],['Profit/Loss',a.known?signed(a.pnl,a.financialCurrency):'Not verified'],['Last sync',a.sync],['Host',a.device],['Data',window.wolfNative?'Browser observation · candidate only':'Illustrative demo']].map(([l,v])=>`<div class="mini-stat"><span class="muted">${esc(l)}</span><strong style="font-size:12px">${esc(v)}</strong></div>`).join('')}</div><div class="notice">${a.status==='loggedout'?'Logged out: account registration and last known values remain visible. Real session restoration requires login in the native browser host.':'The displayed balance is demo data, not an authenticated or verified financial balance.'}</div></div>`,`${btn('Connect / Login','connect-account','primary',`data-id="${a.id}"`)}${btn('Account Options','account-actions','',`data-id="${a.id}"`)}${btn('Close','close-modal','ghost')}`)}
