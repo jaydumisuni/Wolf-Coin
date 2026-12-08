@@ -1,41 +1,67 @@
 {
-  "schema": "ttg.cookpit.project-profile.v1",
-  "project_id": "wolf-coin-public",
-  "name": "Wolf-Coin public clean-clone verification",
-  "repository": "jaydumisuni/Wolf-Coin",
-  "path": ".",
   "cadence": "manual",
-  "protected_branches": ["main"],
-  "micro": {
-    "interval_minutes": 60,
-    "timeout_seconds": 90,
-    "commands": [
-      {
-        "argv": ["bash", "-lc", "node --check apps/wolfcoin-desktop/backend_integration.cjs && node --check apps/wolfcoin-desktop/backend_ui.js && node --check apps/wolfcoin-desktop/sovereign_core.cjs && node --check apps/wolfcoin-desktop/wolf_chat_cog.cjs && node --check apps/wolfcoin-desktop/wolf_snapshot.js && node --check apps/wolfcoin-android/wolf_android_backend_extension.js"],
-        "gating": true
-      },
-      {
-        "argv": ["node", "apps/wolfcoin-desktop/tests/sovereign-core.test.cjs"],
-        "gating": true
-      },
-      {
-        "argv": ["node", "apps/wolfcoin-desktop/tests/chat-cog-router.test.cjs"],
-        "gating": true
-      },
-      {
-        "argv": ["node", "apps/wolfcoin-desktop/tests/wolf-chat-cog.test.cjs"],
-        "gating": true
-      }
-    ]
-  },
   "heavy": {
-    "interval_minutes": 120,
-    "timeout_seconds": 180,
     "commands": [
       {
-        "argv": ["bash", "-lc", "set -euo pipefail; node apps/wolfcoin-desktop/tests/sovereign-core.test.cjs; node apps/wolfcoin-desktop/tests/chat-cog-router.test.cjs; node apps/wolfcoin-desktop/tests/wolf-chat-cog.test.cjs; node apps/wolfcoin-desktop/tests/public-market-extractor.test.cjs; node apps/wolfcoin-desktop/tests/snapshot-readiness.test.cjs; node apps/wolfcoin-ui/tests/wolf-chat.test.cjs; cmp -s apps/wolfcoin-desktop/wolf_snapshot.js apps/wolfcoin-android/app/src/main/assets/wolf_snapshot.js; T=$(mktemp -d); trap 'rm -rf \"$T\"' EXIT; python3 apps/wolfcoin-ui/assemble.py --preview --desktop \"$T/app.html\" --android \"$T/index.html\"; grep -q 'Live Placement Authorization' \"$T/app.html\"; grep -q 'pendingDomain' \"$T/app.html\"; grep -q 'USDT' \"$T/app.html\"; echo WOLF_PUBLIC_CLEAN_CLONE_HEAVY_PASS"],
+        "argv": [
+          "bash",
+          "-lc",
+          "set -euo pipefail; node apps/wolfcoin-desktop/tests/sovereign-core.test.cjs; node apps/wolfcoin-desktop/tests/chat-cog-router.test.cjs; node apps/wolfcoin-desktop/tests/wolf-chat-cog.test.cjs; node apps/wolfcoin-desktop/tests/public-market-extractor.test.cjs; node apps/wolfcoin-desktop/tests/snapshot-readiness.test.cjs; node apps/wolfcoin-desktop/tests/provider-refresh-boundary.test.cjs; node apps/wolfcoin-ui/tests/wolf-chat.test.cjs; cmp -s apps/wolfcoin-desktop/wolf_snapshot.js apps/wolfcoin-android/app/src/main/assets/wolf_snapshot.js; T=$(mktemp -d); trap 'rm -rf \"$T\"' EXIT; python3 apps/wolfcoin-ui/assemble.py --preview --desktop \"$T/app.html\" --android \"$T/index.html\"; grep -q 'Live Placement Authorization' \"$T/app.html\"; grep -q 'pendingDomain' \"$T/app.html\"; grep -q 'USDT' \"$T/app.html\"; echo WOLF_PUBLIC_CLEAN_CLONE_HEAVY_PASS"
+        ],
         "gating": true
       }
-    ]
-  }
+    ],
+    "interval_minutes": 120,
+    "timeout_seconds": 180
+  },
+  "micro": {
+    "commands": [
+      {
+        "argv": [
+          "bash",
+          "-lc",
+          "node --check apps/wolfcoin-desktop/backend_integration.cjs && node --check apps/wolfcoin-desktop/backend_ui.js && node --check apps/wolfcoin-desktop/sovereign_core.cjs && node --check apps/wolfcoin-desktop/wolf_chat_cog.cjs && node --check apps/wolfcoin-desktop/wolf_snapshot.js && node --check apps/wolfcoin-android/wolf_android_backend_extension.js"
+        ],
+        "gating": true
+      },
+      {
+        "argv": [
+          "node",
+          "apps/wolfcoin-desktop/tests/sovereign-core.test.cjs"
+        ],
+        "gating": true
+      },
+      {
+        "argv": [
+          "node",
+          "apps/wolfcoin-desktop/tests/chat-cog-router.test.cjs"
+        ],
+        "gating": true
+      },
+      {
+        "argv": [
+          "node",
+          "apps/wolfcoin-desktop/tests/wolf-chat-cog.test.cjs"
+        ],
+        "gating": true
+      },
+      {
+        "argv": [
+          "node",
+          "apps/wolfcoin-desktop/tests/provider-refresh-boundary.test.cjs"
+        ],
+        "gating": true
+      }
+    ],
+    "interval_minutes": 60,
+    "timeout_seconds": 90
+  },
+  "name": "Wolf-Coin public clean-clone verification",
+  "path": ".",
+  "project_id": "wolf-coin-public",
+  "protected_branches": [
+    "main"
+  ],
+  "repository": "jaydumisuni/Wolf-Coin",
+  "schema": "ttg.cookpit.project-profile.v1"
 }
