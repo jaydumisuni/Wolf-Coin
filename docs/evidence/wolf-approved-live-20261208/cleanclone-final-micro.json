@@ -1,0 +1,93 @@
+{
+  "bindings": {
+    "primary": {
+      "branch": "work/wolf-approved-live-frontier-20261208",
+      "clean": true,
+      "head": "b4682a746cc7cf952dd688b89c564a9993da2e7a",
+      "kind": "git",
+      "path": ".",
+      "value": "b4682a746cc7cf952dd688b89c564a9993da2e7a"
+    }
+  },
+  "bindings_end": {
+    "primary": {
+      "branch": "work/wolf-approved-live-frontier-20261208",
+      "clean": true,
+      "head": "b4682a746cc7cf952dd688b89c564a9993da2e7a",
+      "kind": "git",
+      "path": ".",
+      "value": "b4682a746cc7cf952dd688b89c564a9993da2e7a"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "bash",
+        "-lc",
+        "node --check apps/wolfcoin-desktop/backend_integration.cjs && node --check apps/wolfcoin-desktop/backend_ui.js && node --check apps/wolfcoin-desktop/sovereign_core.cjs && node --check apps/wolfcoin-desktop/wolf_chat_cog.cjs && node --check apps/wolfcoin-desktop/wolf_snapshot.js && node --check apps/wolfcoin-android/wolf_android_backend_extension.js"
+      ],
+      "exit_code": 0,
+      "failure_state": null,
+      "gating": true,
+      "stderr": "",
+      "stdout": "",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "apps/wolfcoin-desktop/tests/sovereign-core.test.cjs"
+      ],
+      "exit_code": 0,
+      "failure_state": null,
+      "gating": true,
+      "stderr": "",
+      "stdout": "WOLF_SOVEREIGN_CORE_PASS\n",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "apps/wolfcoin-desktop/tests/chat-cog-router.test.cjs"
+      ],
+      "exit_code": 0,
+      "failure_state": null,
+      "gating": true,
+      "stderr": "",
+      "stdout": "WOLF_CHAT_COG_ROUTER_PASS\n",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "apps/wolfcoin-desktop/tests/wolf-chat-cog.test.cjs"
+      ],
+      "exit_code": 0,
+      "failure_state": null,
+      "gating": true,
+      "stderr": "",
+      "stdout": "WOLF_CHAT_COG_PASS\n",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "apps/wolfcoin-desktop/tests/provider-refresh-boundary.test.cjs"
+      ],
+      "exit_code": 0,
+      "failure_state": null,
+      "gating": true,
+      "stderr": "",
+      "stdout": "WOLF_PROVIDER_REFRESH_DEADLINE_PASS\n",
+      "timed_out": false
+    }
+  ],
+  "evidence_path": "/home/kratos/.local/state/ttg-cookpit-wolf-cleanclone-merged/projects/wolf-coin-public/evidence/20261208T102904Z-micro-48f87f06f691.json",
+  "head": "b4682a746cc7cf952dd688b89c564a9993da2e7a",
+  "mode": "micro",
+  "project_id": "wolf-coin-public",
+  "schema": "ttg.cookpit.run-record.v1",
+  "signals": [],
+  "started_at": "2026-12-08T10:29:04.837217+00:00",
+  "status": "PASS"
+}

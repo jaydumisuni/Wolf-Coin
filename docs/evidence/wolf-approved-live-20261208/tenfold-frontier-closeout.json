@@ -1,0 +1,68 @@
+{
+  "campaignDigest": "d12cf0511b41fe73243030fe36f8151ca769536cad50628a3eb60abdbe61b9f9",
+  "council": {
+    "accepted_for_rebrief": true,
+    "anomalies": [],
+    "duplicate_packets": 0,
+    "evidence_packets": 3,
+    "material_disagreement": false,
+    "milestone_id": "CLOSE",
+    "questions": [],
+    "unresolved_assurance": []
+  },
+  "failures": [],
+  "frontier": {
+    "blocked": [],
+    "prepare_only": [],
+    "ready": [
+      "ASSURANCE",
+      "FRONTIER",
+      "PRIVATE"
+    ]
+  },
+  "heads": {
+    "frontier": "0426b4ce998b65e106fd09858f6c53adbe0f7571",
+    "srg": "555c3ecf0e26e5fc99ad7a1f2b7d7c5c418c37df",
+    "tenfold": "120c071438f07ee9e669414855a2d27bebb0a411",
+    "wolf": "b4682a746cc7cf952dd688b89c564a9993da2e7a"
+  },
+  "profile": {
+    "applicable_methods": [
+      "OM-001"
+    ],
+    "profile_digest": "d73f8a14eb92334f8f31536f72965c5f0bc368ed3dfd54ee5f88587315ed2ba1",
+    "profile_id": "PM-ECO-PROGRESS-001",
+    "profile_path": "docs/project-methods/PM-ECO-PROGRESS-001.md",
+    "project_id": "eco-progress",
+    "revision": "0.1.1"
+  },
+  "results": {
+    "assurance": {
+      "cookpit_path": ".",
+      "cookpit_schema": "ttg.cookpit.project-profile.v1",
+      "heavy_gating": true,
+      "micro_gating": true,
+      "next_actions": [],
+      "ok": true,
+      "repository_standard": "verified",
+      "srg_head": "555c3ecf0e26e5fc99ad7a1f2b7d7c5c418c37df"
+    },
+    "frontier": {
+      "domain_aware": true,
+      "frontier_base": "e4ab4e91212ad77459d26006e8a22403d801e144",
+      "head": "b4682a746cc7cf952dd688b89c564a9993da2e7a",
+      "ok": true,
+      "provider_handoff_preserved": true
+    },
+    "private": {
+      "all_private_copies_match": true,
+      "contracts_sha256": "3db8e628c79bdc92d24f81e2d325a530ba67d84c7ca458561c412a8f31357ed8",
+      "ok": true,
+      "same_state_refresh_regression": true,
+      "store_sha256": "e1bc0b85dbd080837272657eeb1fa678e49bfcb82c9bcc295f394bbeb0358631"
+    }
+  },
+  "schema": "ttg.tenfold.wolf-frontier-closeout/1",
+  "sourceBinding": "7384c24146cde8dc39296fb25feb31ce292b2ac09186e71bc9db62fbeca34875",
+  "status": "PASS"
+}

@@ -1,0 +1,164 @@
+{
+  "bindings": {
+    "candidate-content": {
+      "kind": "command",
+      "path": "/home/kratos/projects/Wolf-Coin/.workspace/worktrees/approved-live-frontier-20261208",
+      "value": "01ff9d3531fb84635877ccd636ded34de63788dff80c60213d26a21a9fcc7e39"
+    },
+    "owner-backend": {
+      "kind": "command",
+      "path": "/home/kratos/projects/Wolf-Coin/.workspace/private/wolf-approved-live-backend-20261208",
+      "value": "c7e4097888750f4f14088d2b8665150d494054595131cbb45bbdf8308eb0420f"
+    },
+    "wolf-source": {
+      "branch": "work/wolf-approved-live-frontier-20261208",
+      "clean": true,
+      "head": "b4682a746cc7cf952dd688b89c564a9993da2e7a",
+      "kind": "git",
+      "path": "/home/kratos/projects/Wolf-Coin/.workspace/worktrees/approved-live-frontier-20261208",
+      "value": "b4682a746cc7cf952dd688b89c564a9993da2e7a"
+    }
+  },
+  "bindings_end": {
+    "candidate-content": {
+      "kind": "command",
+      "path": "/home/kratos/projects/Wolf-Coin/.workspace/worktrees/approved-live-frontier-20261208",
+      "value": "01ff9d3531fb84635877ccd636ded34de63788dff80c60213d26a21a9fcc7e39"
+    },
+    "owner-backend": {
+      "kind": "command",
+      "path": "/home/kratos/projects/Wolf-Coin/.workspace/private/wolf-approved-live-backend-20261208",
+      "value": "c7e4097888750f4f14088d2b8665150d494054595131cbb45bbdf8308eb0420f"
+    },
+    "wolf-source": {
+      "branch": "work/wolf-approved-live-frontier-20261208",
+      "clean": true,
+      "head": "b4682a746cc7cf952dd688b89c564a9993da2e7a",
+      "kind": "git",
+      "path": "/home/kratos/projects/Wolf-Coin/.workspace/worktrees/approved-live-frontier-20261208",
+      "value": "b4682a746cc7cf952dd688b89c564a9993da2e7a"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "bash",
+        "-lc",
+        "node --check apps/wolfcoin-desktop/main.cjs && node --check apps/wolfcoin-desktop/preload.cjs && node --check apps/wolfcoin-desktop/backend_integration.cjs && node --check apps/wolfcoin-desktop/backend_ui.js && node --check apps/wolfcoin-desktop/sovereign_core.cjs && node --check apps/wolfcoin-desktop/wolf_chat_cog.cjs && node --check apps/wolfcoin-desktop/wolf_snapshot.js"
+      ],
+      "exit_code": 0,
+      "failure_state": null,
+      "gating": true,
+      "stderr": "",
+      "stdout": "",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "python3",
+        "-m",
+        "py_compile",
+        "/home/kratos/projects/Wolf-Coin/.workspace/private/wolf-approved-live-backend-20261208/wolf_app/contracts.py",
+        "/home/kratos/projects/Wolf-Coin/.workspace/private/wolf-approved-live-backend-20261208/wolf_app/store.py"
+      ],
+      "exit_code": 0,
+      "failure_state": null,
+      "gating": true,
+      "stderr": "",
+      "stdout": "",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "apps/wolfcoin-desktop/tests/trading-decision-capsule.test.cjs"
+      ],
+      "exit_code": 0,
+      "failure_state": null,
+      "gating": true,
+      "stderr": "",
+      "stdout": "WOLF_TRADING_DECISION_CAPSULE_PASS\n",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "apps/wolfcoin-desktop/tests/account-metadata-update.e2e.cjs"
+      ],
+      "exit_code": 0,
+      "failure_state": null,
+      "gating": true,
+      "stderr": "",
+      "stdout": "WOLF_ACCOUNT_METADATA_UPDATE_PASS\n",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "apps/wolfcoin-desktop/tests/trading-proceed-authorization.e2e.cjs"
+      ],
+      "exit_code": 0,
+      "failure_state": null,
+      "gating": true,
+      "stderr": "",
+      "stdout": "WOLF_TRADING_PROCEED_AUTHORIZATION_PASS\n",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "apps/wolfcoin-desktop/tests/live-proceed-authorization.e2e.cjs"
+      ],
+      "exit_code": 0,
+      "failure_state": null,
+      "gating": true,
+      "stderr": "",
+      "stdout": "WOLF_LIVE_PROCEED_AUTHORIZATION_PASS\n",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "apps/wolfcoin-ui/tests/wolf-chat.test.cjs"
+      ],
+      "exit_code": 0,
+      "failure_state": null,
+      "gating": true,
+      "stderr": "",
+      "stdout": "WOLF_CHAT_BOUNDED_REFRESH_PASS\nWOLF_TRADING_PROVIDER_HANDOFF_PASS\nWOLF_CHAT_WORKSPACE_COMMANDS_PASS\nWOLF_CHAT_READ_ONLY_CONVERSATION_PASS\n",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "apps/wolfcoin-desktop/tests/backend-integration.e2e.cjs"
+      ],
+      "exit_code": 0,
+      "failure_state": null,
+      "gating": true,
+      "stderr": "",
+      "stdout": "WOLF_NATIVE_DECISION_RECEIPT_PASS {\"decision\":\"BROWSER_HANDOFF_READY\",\"receipt\":\"NOT_EXECUTED\",\"source\":\"synthetic_backend_only\",\"actualFinancialAction\":false}\nWOLF_REAL_BACKEND_BINDING_PASS {\"hostSigned\":true,\"registered\":1,\"financialSnapshot\":true,\"activity\":true,\"logoutPreserved\":true,\"restartPreserved\":true}\n",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "node",
+        "apps/wolfcoin-desktop/tests/provider-refresh-boundary.test.cjs"
+      ],
+      "exit_code": 0,
+      "failure_state": null,
+      "gating": true,
+      "stderr": "",
+      "stdout": "WOLF_PROVIDER_REFRESH_DEADLINE_PASS\n",
+      "timed_out": false
+    }
+  ],
+  "evidence_path": "/home/kratos/.local/state/ttg-cookpit/projects/wolf-approved-live-frontier-20261208/evidence/20261208T102830Z-micro-48f87f06f691.json",
+  "head": "b4682a746cc7cf952dd688b89c564a9993da2e7a",
+  "mode": "micro",
+  "project_id": "wolf-approved-live-frontier-20261208",
+  "schema": "ttg.cookpit.run-record.v1",
+  "signals": [],
+  "started_at": "2026-12-08T10:28:30.218720+00:00",
+  "status": "PASS"
+}

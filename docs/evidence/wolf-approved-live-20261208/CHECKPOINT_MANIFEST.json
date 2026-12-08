@@ -1,0 +1,125 @@
+{
+  "candidate_content_authority": "98ad0e91571104ec883edd4f81a114cb066395b91ee146d45452e15b52e082b2",
+  "clean_clone": {
+    "head": "b4682a746cc7cf952dd688b89c564a9993da2e7a",
+    "heavy": "PASS",
+    "micro": "PASS",
+    "private_backend_absent": true
+  },
+  "concurrent_frontier_commit": "0426b4ce998b65e106fd09858f6c53adbe0f7571",
+  "cookpit": {
+    "frontier_heavy": "PASS",
+    "frontier_micro": "PASS",
+    "public_heavy": "PASS",
+    "public_micro": "PASS"
+  },
+  "date": "2026-12-08",
+  "files": {
+    "20261208T100502Z-micro-89ee6fa32cc5.json": {
+      "bytes": 5752,
+      "sha256": "a32e2a4691ea2e2b404f651efddb1c3fd03a29216173e24774c3095df7c9b3eb"
+    },
+    "20261208T100513Z-heavy-89ee6fa32cc5.json": {
+      "bytes": 8263,
+      "sha256": "32f1e8b7b0ee3740c259095bbfdf18368aadbb41b1df7ef646646893d773f63d"
+    },
+    "cleanclone-final-heavy.json": {
+      "bytes": 2816,
+      "sha256": "02ec2fff9134204dd9978d7bd31b884b47f4a5e046cf9c9755fff65d7c805a74"
+    },
+    "cleanclone-final-micro.json": {
+      "bytes": 2694,
+      "sha256": "59f3a202b9c9a77de9a2177d3865b3f45c7081f6532fd77535fd5867ca19e3f7"
+    },
+    "final-frontier-cookpit-heavy.json": {
+      "bytes": 9290,
+      "sha256": "b43e1443d176ddcaaf01781442b17fb204fb61a3886610b2d84598b8c504fed8"
+    },
+    "final-frontier-cookpit-micro.json": {
+      "bytes": 5704,
+      "sha256": "c1a0fe877419481326c749fb0465dcb00da1931ed5e30157a15a3ce7f05d4c4b"
+    },
+    "postcommit-frontier-heavy.json": {
+      "bytes": 9152,
+      "sha256": "7fc0f4836e75b3f3b7e155ce57659e0b763b2ec918ca5b8a96755d5b21deda6c"
+    },
+    "postcommit-frontier-micro.json": {
+      "bytes": 5370,
+      "sha256": "8c7f8716b9d90391848c3ec3877cdbe3e84566ddc67cda7c627de59b4392f3aa"
+    },
+    "public-cleanclone-cookpit-heavy.json": {
+      "bytes": 2634,
+      "sha256": "9dfb8db170aaa0f4a6aac7cba3b71792b8aaa5f6fa1ee833ca670191838d3334"
+    },
+    "public-cleanclone-cookpit-micro.json": {
+      "bytes": 2384,
+      "sha256": "214dd1d5556442dc7c4d960be4f0884d1a146340950ffc38c3aa1a60f28527a8"
+    },
+    "sim-holdout-replay.json": {
+      "bytes": 154656,
+      "sha256": "5d4747269e176ee1aad06b89e76979971161325e9033ba2d39d1c3e059f58d3d"
+    },
+    "sim-holdout.json": {
+      "bytes": 154656,
+      "sha256": "5d4747269e176ee1aad06b89e76979971161325e9033ba2d39d1c3e059f58d3d"
+    },
+    "sim-main-replay.json": {
+      "bytes": 159432,
+      "sha256": "cc9ea781f0129e9c6eb4cb4640e2bd7ef7d70bf14a641df2f4611bc7d629efd1"
+    },
+    "sim-main.json": {
+      "bytes": 159432,
+      "sha256": "cc9ea781f0129e9c6eb4cb4640e2bd7ef7d70bf14a641df2f4611bc7d629efd1"
+    },
+    "srg-review.json": {
+      "bytes": 500003,
+      "sha256": "765866e068e846f00b1b8d50014a65ba0371c0a901c3b2a4289aa986376fa2b3"
+    },
+    "tenfold-approved-live-gap.json": {
+      "bytes": 2993,
+      "sha256": "ca861b2b02b6cf87bc35cd2119df10d087a54e76ede4dbcfd0e22778b3ddd203"
+    },
+    "tenfold-derivatives-gap.json": {
+      "bytes": 2345,
+      "sha256": "c03033ce2a2e904d2e0ae41f7c0616097b18425d47618d7c3943932799873333"
+    },
+    "tenfold-frontier-closeout.json": {
+      "bytes": 2105,
+      "sha256": "5554d974281d40fb0ac9d7c1739b18c4d86fc3f042bc5cb4031551ba1b007c27"
+    }
+  },
+  "final_frontier_base": "e4ab4e91212ad77459d26006e8a22403d801e144",
+  "final_merged_candidate_content_authority": "01ff9d3531fb84635877ccd636ded34de63788dff80c60213d26a21a9fcc7e39",
+  "financial_effect": {
+    "live_order_submitted": false,
+    "real_provider_action_performed": false
+  },
+  "initial_source_head": "fc356093d3fe279891fd9c12aa9d7965409020a2",
+  "integration_head_before_final_evidence_commit": "537e7dd89e574cf5836833e691f6555e712bb087",
+  "owner_backend_authority": "c7e4097888750f4f14088d2b8665150d494054595131cbb45bbdf8308eb0420f",
+  "owner_contracts_sha256": "3db8e628c79bdc92d24f81e2d325a530ba67d84c7ca458561c412a8f31357ed8",
+  "owner_store_sha256": "e1bc0b85dbd080837272657eeb1fa678e49bfcb82c9bcc295f394bbeb0358631",
+  "postcommit": {
+    "cookpit_heavy": "PASS",
+    "cookpit_micro": "PASS",
+    "srg": "APPROVE",
+    "srg_required_actions": []
+  },
+  "postcommit_candidate_content_authority": "43cadac6959566c2126d4c4b23aa74f2180b7f5492526626f268903886fe79d3",
+  "schema": "wolf.approved-live.final-proof.v2",
+  "simulation": {
+    "holdout": "15/15",
+    "holdout_digest": "sha256:30c65427471888b8bfda81e74e9aa9b64a5849a7f693e7d1b26e44cef6b90df6",
+    "main": "107/107",
+    "main_digest": "sha256:813cd65af18530396857eecb9bd2cdf551456edc1bab64f757fc6c8eca5c2613",
+    "sensitivity": "21/21",
+    "winner": "wolf-v5-compact-approved-live"
+  },
+  "source_commit": "b4682a746cc7cf952dd688b89c564a9993da2e7a",
+  "srg_head": "555c3ecf0e26e5fc99ad7a1f2b7d7c5c418c37df",
+  "srg_major_or_blocker_findings": 0,
+  "srg_required_actions": [],
+  "srg_result_sha256": "765866e068e846f00b1b8d50014a65ba0371c0a901c3b2a4289aa986376fa2b3",
+  "srg_verdict": "APPROVE",
+  "tenfold_frontier_closeout_digest": "d12cf0511b41fe73243030fe36f8151ca769536cad50628a3eb60abdbe61b9f9"
+}

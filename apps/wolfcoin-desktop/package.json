@@ -1,0 +1,76 @@
+{
+  "name": "wolfcoin-desktop-host",
+  "version": "0.9.25-dev",
+  "private": true,
+  "description": "Wolf-Coin UI host: Windows/Linux Chromium, persistent per-account browser profiles",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "package:windows": "electron-builder --win nsis",
+    "package:linux": "electron-builder --linux AppImage deb",
+    "check": "node --check main.cjs && node --check preload.cjs && node --check backend_integration.cjs && node --check sovereign_core.cjs && node --check wolf_chat_cog.cjs",
+    "test:fixture": "node test_fixture.cjs"
+  },
+  "devDependencies": {
+    "electron": "37.2.6",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.thetechguy.wolfcoin",
+    "productName": "Wolf-Coin",
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "app.html",
+      "package.json",
+      "README.md",
+      "wolf_snapshot.js",
+      "snapshot_readiness.cjs",
+      "sovereign_core.cjs",
+      "wolf_vault.cjs",
+      "backend_host.cjs",
+      "backend_integration.cjs",
+      "backend-runtime/**/*",
+      "backend_ui.js",
+      "wolf_chat_cog.cjs",
+      "assets/**/*"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "extraResources": [
+        {
+          "from": "python-runtime",
+          "to": "python",
+          "filter": [
+            "**/*"
+          ]
+        }
+      ],
+      "icon": "assets/wolf-coin.ico"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Finance",
+      "icon": "assets/wolf-coin-256.png",
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "Wolf-Coin"
+        }
+      }
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "asarUnpack": [
+      "backend-runtime/**/*"
+    ]
+  }
+}
