@@ -638,6 +638,25 @@ function wolfChatDecisionText(card){
   '\\nWolf '+wolfPct(card.probability)+' · EV '+wolfPct(card.expectedValue,2)+' · edge '+edge;
 }
 async function wolfChatSnapshot(backend){return backend?.snapshot?backend.snapshot():null;}
+async function wolfChatBoundedSync(backend,accounts,{timeoutMs=5200}={}){
+ const jobs=accounts.map(async account=>{
+  let timer;
+  try{
+   const sync=await Promise.race([
+    backend.syncAll([account]).finally(()=>clearTimeout(timer)),
+    new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('REFRESH_TIMEOUT')),timeoutMs);})
+   ]);
+   return sync?.results?.[0]||{id:account.id,status:'NO_RESULT'};
+  }catch(error){
+   return {id:account.id,status:String(error).includes('REFRESH_TIMEOUT')?'REFRESH_TIMEOUT':'ERROR',message:String(error).slice(0,180)};
+  }
+ });
+ const results=await Promise.all(jobs);
+ let snap=null;try{snap=await backend.snapshot()}catch{}
+ const byId=new Map((snap?.accounts||[]).map(a=>[a.account_id,a]));
+ for(const r of results)if(!r.backend&&byId.has(r.id))r.backend=byId.get(r.id);
+ return {results,backend:snap,timedOut:results.some(r=>r.status==='REFRESH_TIMEOUT')};
+}
 async function wolfChatCurrentPending(backend){
  const snap=await wolfChatSnapshot(backend),cards=wolfPendingCards(snap);wolfChatPendingCount=cards.filter(c=>['BROWSER_HANDOFF_READY','AUTHORIZED_FOR_PLATFORM_SUBMIT'].includes(c.status)).length;return {snapshot:snap,cards};
 }
@@ -651,7 +670,7 @@ async function wolfOpenAuthorizedProvider(card){
  createTab(account.url,account.id);
  navigate('browser');
  logEvent('Authorized wager handoff',account.name+' · '+String(card.selection||'selection')+' @ '+String(card.odds??'—')+' · '+wolfFmtMoney(card.stake,card.currency),'Bets');
- toast('Authorized wager opened on '+account.name+'. Verify the provider slip before its final submit.');
+ toast('Authorized wager opened on '+account.name+' for provider execution.');
  return {opened:true,accountId:account.id,url:account.url};
 }
 async function wolfChatAccountSummary(backend){
@@ -670,11 +689,11 @@ async function wolfChatAnswer(message,backend,plan=null){
  if(intent==='trade_scan'){
   const accounts=wolfTradingAccounts();
   if(!accounts.length)return {text:'No trading accounts are registered.',source:'records'};
-  const sync=backend.syncAll?await backend.syncAll(accounts):null;
+  const sync=backend.syncAll?await wolfChatBoundedSync(backend,accounts):null;
   const results=sync?.results||[];
   const found=results.reduce((n,r)=>n+(r.opportunities?.filter(x=>x.kind==='trade').length||0),0);
-  const lines=results.map(r=>{const a=accounts.find(x=>x.id===r.id),f=r.backend?.latest_financial?.fields||{};return (a?.name||r.id)+': '+(r.backend?.session_state||'UNKNOWN')+' · balance '+wolfFmtMoney(f.cash_balance,a?.financialCurrency||'ZMW')+' · '+(r.opportunities?.filter(x=>x.kind==='trade').length||0)+' visible trade candidates';});
-  return {text:'Checked the trading accounts because you asked for trading.\n'+lines.join('\n')+'\nVisible trade candidates: '+found+'. Trading stays separate from sportsbook decisions.',source:'cog'};
+  const lines=results.map(r=>{const a=accounts.find(x=>x.id===r.id),f=r.backend?.latest_financial?.fields||{};const providerState=r.status==='REFRESH_TIMEOUT'?'refresh timed out · showing last known':r.status==='ERROR'?'refresh error · showing last known':(r.backend?.session_state||r.status||'UNKNOWN');return (a?.name||r.id)+': '+providerState+' · balance '+wolfFmtMoney(f.cash_balance,a?.financialCurrency||'ZMW')+' · '+(r.opportunities?.filter(x=>x.kind==='trade').length||0)+' visible trade candidates';});
+  return {text:'Checked the trading accounts because you asked for trading.\n'+lines.join('\n')+'\nVisible trade candidates: '+found+(sync?.timedOut?' · one or more refreshes timed out':'')+'. Trading stays separate from sportsbook decisions.',source:'cog'};
  }
  if(!backend?.request)return {text:'Native backend unavailable. I cannot verify sportsbook state in this preview.',source:'error'};
 
@@ -708,14 +727,16 @@ async function wolfChatAnswer(message,backend,plan=null){
   if(current.cards.length)return {text:'I already have a frozen live candidate in progress. I will not create a competing wager until this one is resolved or cancelled.',source:'decision',cards:current.cards};
   const accounts=wolfSportsAccounts();
   if(!accounts.length)return {text:'No betting accounts are registered.',source:'records'};
-  const sync=backend.syncAll?await backend.syncAll(accounts):null;
+  const sync=backend.syncAll?await wolfChatBoundedSync(backend,accounts):null;
   const results=sync?.results||[];
   const found=results.reduce((n,r)=>n+(r.opportunities?.length||0),0);
   const lines=results.map(r=>{
    const a=accounts.find(x=>x.id===r.id);const f=r.backend?.latest_financial?.fields||{};
-   return (a?.name||r.id)+': '+(r.backend?.session_state||'UNKNOWN')+' · balance '+wolfFmtMoney(f.cash_balance,a?.financialCurrency||'ZMW')+' · pending '+wolfFmtMoney(f.pending_bets,a?.financialCurrency||'ZMW')+' · '+(r.opportunities?.length||0)+' visible market candidates';
+   const providerState=r.status==='REFRESH_TIMEOUT'?'refresh timed out · showing last known':r.status==='ERROR'?'refresh error · showing last known':(r.backend?.session_state||r.status||'UNKNOWN');
+   return (a?.name||r.id)+': '+providerState+' · balance '+wolfFmtMoney(f.cash_balance,a?.financialCurrency||'ZMW')+' · pending '+wolfFmtMoney(f.pending_bets,a?.financialCurrency||'ZMW')+' · '+(r.opportunities?.length||0)+' visible market candidates';
   });
-  return {text:'Checked the current sportsbook sessions.\\n'+lines.join('\\n')+'\\nVisible markets: '+found+'. I will only produce a Proceed card when score/probability evidence creates a qualified live candidate; I will not invent an edge from odds alone.',source:'cog'};
+  const refreshNote=sync?.timedOut?'\\nOne or more sportsbook refreshes timed out; chat stayed responsive and preserved last-known state.':'';
+  return {text:'Checked the sportsbook accounts.\\n'+lines.join('\\n')+'\\nVisible markets: '+found+'.'+refreshNote+'\\nI will only produce a Proceed card when current score/probability evidence creates a qualified live candidate.',source:'cog'};
  }
 
  if(intent==='account_compare'){
@@ -1024,7 +1045,7 @@ function startFinancial(kind,preferred=''){
  <label class="form-label">${kind==='bet'?'Market / event':'Instrument / market'}<input name="market" maxlength="160" placeholder="${kind==='bet'?'Match winner, goals, etc.':'EUR/USD, equity, etc.'}"></label>
  <label class="form-label">${kind==='bet'?'Selection':'Direction'} ${kind==='bet'?'<input name="selection" maxlength="120" placeholder="Outcome / team">':'<select name="side"><option value="buy">Buy / Open</option><option value="sell">Sell / Close</option></select>'}</label>
  <label class="form-label">${kind==='bet'?'Stake':'Amount / quantity'}<input name="amount" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter here or on provider"></label>
- <div class="notice">Opens the selected website in its saved browser profile. When full market and amount details are supplied, Wolf can request a backend proposal. For betting, a qualified frozen proposal still requires Proceed before Wolf opens the authorized provider session; the provider's final submit is verified separately.</div>
+ <div class="notice">Opens the selected website in its saved browser profile. When full market and amount details are supplied, Wolf can request a backend proposal. For betting, a qualified frozen proposal requires Proceed before Wolf enters provider execution. Provider acceptance and readback are recorded separately.</div>
  <button type="submit" class="btn primary">${kind==='bet'?'Open Betting Platform':'Open Trading Platform'}</button></form>`);
 }
 function showAccount(a){state.selectedAccount=a.id;modal(`${a.name} · Account Details`,`<div class="stack"><div class="inline-row">${platIcon(a)} <strong>${esc(a.name)}</strong> ${status(a)}</div><div class="cols-2">${[['Account ID',a.user],['Type',a.type],['Balance',a.known?money(a.balance,a.financialCurrency):'Not verified'],['Pending',a.known?money(a.pending,a.financialCurrency):'Not verified'],['Profit/Loss',a.known?signed(a.pnl,a.financialCurrency):'Not verified'],['Last sync',a.sync],['Host',a.device],['Data',window.wolfNative?'Browser observation · candidate only':'Illustrative demo']].map(([l,v])=>`<div class="mini-stat"><span class="muted">${esc(l)}</span><strong style="font-size:12px">${esc(v)}</strong></div>`).join('')}</div><div class="notice">${a.status==='loggedout'?'Logged out: account registration and last known values remain visible. Real session restoration requires login in the native browser host.':'The displayed balance is demo data, not an authenticated or verified financial balance.'}</div></div>`,`${btn('Connect / Login','connect-account','primary',`data-id="${a.id}"`)}${btn('Account Options','account-actions','',`data-id="${a.id}"`)}${btn('Close','close-modal','ghost')}`)}

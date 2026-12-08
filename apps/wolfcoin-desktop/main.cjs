@@ -109,6 +109,13 @@ function attach(v,id){
  if(v){if(!mainWindow.contentView.children.includes(v))mainWindow.contentView.addChildView(v);v.setBounds(region);}
 }
 function getView(id){const p=partitionFor(id);let v=views.get(p);if(!v){v=browserView(id);views.set(p,v);}return v;}
+function deadline(promise,ms,label,onTimeout){
+ let timer;
+ return Promise.race([
+  Promise.resolve(promise).finally(()=>clearTimeout(timer)),
+  new Promise((_,reject)=>{timer=setTimeout(()=>{try{onTimeout?.()}catch{}reject(Error(label+' timed out after '+ms+'ms'));},ms);})
+ ]);
+}
 function receipt(id,action,ok,extra={}){return sessionEvent(id,action,{ok,...extra});}
 const SNAPSHOT_SCRIPT=fs.readFileSync(path.join(__dirname,'wolf_snapshot.js'),'utf8');
 async function snapshot(id){const wc=requireActive(id);const url=safeUrl(wc.getURL());const d=await wc.executeJavaScript(SNAPSHOT_SCRIPT,true);
@@ -202,10 +209,10 @@ async function synchronizeAccounts(accountList){
    if(v.webContents.isLoadingMainFrame()){results.push({id,status:'PENDING_NAVIGATION'});continue;}
    if(!sameOrigin){
     if(v===activeView&&existing&&existing!=='about:blank'){results.push({id,status:'ACCOUNT_PAGE_NOT_ACTIVE'});continue;}
-    await v.webContents.loadURL(url);
+    await deadline(v.webContents.loadURL(url),4500,'Provider navigation',()=>v.webContents.stop());
    }
    await backend.ensureAccount(a);
-   website=await backgroundSnapshot(id);
+   website=await deadline(backgroundSnapshot(id),5000,'Provider snapshot');
    const result=await backend.observe(a,website);
    results.push({id,status:'OBSERVED',auth:website.auth,identity:website.identity||null,
     opportunities:website.opportunities||[],backend:result.account,skippedStale:!!result.skippedStale});
