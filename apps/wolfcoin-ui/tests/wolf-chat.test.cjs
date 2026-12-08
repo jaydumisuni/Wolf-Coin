@@ -99,4 +99,3 @@ const answer=ctx.wolfChatAnswer;
  console.log('WOLF_CHAT_WORKSPACE_COMMANDS_PASS');
  console.log('WOLF_CHAT_READ_ONLY_CONVERSATION_PASS');
 })().catch(e=>{console.error(e);process.exitCode=1});
-

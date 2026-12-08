@@ -52,4 +52,3 @@ try{
  await click('#wolf-chat-clear');assert.equal(await evaluate('document.querySelectorAll(".wolf-chat-message").length'),1);
  console.log('WOLF_CHAT_DESKTOP_MOBILE_PREVIEW_PASS',JSON.stringify(dims));
 }finally{ws.close()}
-
