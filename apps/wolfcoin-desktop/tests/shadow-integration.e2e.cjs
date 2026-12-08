@@ -50,7 +50,7 @@ const backend=new WolfNativeBackend({stateDir:tmp,moduleDir:path.join(__dirname,
   assert.equal(account.transactions.length,0);
   assert.equal(snap.learning.shadow_scored_decisions,1);
   assert.equal(snap.learning.live_scored_decisions,0);
-  assert.equal(snap.schema,'wolf.host.snapshot.v3');
+  assert.equal(snap.schema,'wolf.host.snapshot.v4');
   assert.equal(snap.decisions[0].decisions[0].execution_mode,'SHADOW');
   assert.equal(snap.capsules[0].capsules[0].decision_id,'decision_shadow_integration');
   assert.equal(snap.shadowOutcomes[0].outcomes[0].outcome,'WON');

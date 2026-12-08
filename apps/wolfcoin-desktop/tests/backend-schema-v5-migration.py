@@ -39,7 +39,7 @@ try:
     migrations=con.execute("SELECT event_kind,event_json FROM app_audit WHERE event_kind='schema.migrate'").fetchall()
     con.close()
 
-    assert schema=='5',schema
+    assert schema=='6',schema
     assert 'execution_mode' in cols,cols
     assert old==('decision_old','PLATFORM_RECONCILED','LIVE'),old
     assert 'app_shadow_outcomes' in tables,tables

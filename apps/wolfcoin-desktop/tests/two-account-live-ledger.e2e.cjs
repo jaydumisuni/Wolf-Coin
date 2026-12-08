@@ -52,6 +52,11 @@ async function liveDecision(app,{acct,obs,instrument,market,selection,odds,p,sta
     money_budget:String(stake)
   });
   assert.equal(proposed.status,'BROWSER_HANDOFF_READY');
+  const authorization=await app.request('decision.authorize',{
+    domain:'sports',account_id:acct.id,decision_id:decision,
+    capsule_sha256:capsule.capsule_sha256,authorized_at:new Date().toISOString()
+  });
+  assert.equal(authorization.status,'AUTHORIZED_FOR_PLATFORM_SUBMIT');
   const rec=await app.request('decision.receipt',{
     domain:'sports',account_id:acct.id,decision_id:decision,
     outcome:'NATIVE_REPORTED_SUBMITTED',result_ref:receipt,

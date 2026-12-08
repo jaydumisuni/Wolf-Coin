@@ -64,6 +64,11 @@ const uid=p=>p+crypto.randomUUID().replace(/-/g,'');
   });
   assert.equal(proposed.status,'BROWSER_HANDOFF_READY');
   assert.equal(proposed.capsule_bound,true);
+  const authorization=await app.request('decision.authorize',{
+   domain:'sports',account_id:acct.id,decision_id:decision,
+   capsule_sha256:capsule.capsule_sha256,authorized_at:new Date().toISOString()
+  });
+  assert.equal(authorization.status,'AUTHORIZED_FOR_PLATFORM_SUBMIT');
 
   await app.request('decision.receipt',{
    domain:'sports',account_id:acct.id,decision_id:decision,

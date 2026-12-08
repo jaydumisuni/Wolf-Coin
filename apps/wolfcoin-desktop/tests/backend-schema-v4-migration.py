@@ -77,7 +77,7 @@ try:
     required={'app_capabilities','app_decision_capsules','app_decision_outcomes',
               'app_learning_candidates','app_learning_challenges','app_learning_generations',
               'app_idea_memory','app_model_candidates'}
-    assert schema=='5',schema
+    assert schema=='6',schema
     assert active=='0',active
     assert required<=tables,(required-tables)
     assert account==('realish_acc','Realish','ZMW'),account
